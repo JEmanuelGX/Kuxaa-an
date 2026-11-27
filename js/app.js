@@ -115,9 +115,15 @@ function actualizarCuentaRegresiva() {
   const el = document.getElementById('contador-cierre');
   if (!el) return;
 
+  let tiempoEl = document.getElementById('contador-cierre-tiempo');
+  if (!tiempoEl) {
+    el.innerHTML =
+      '<span class="punto-vivo" style="display: inline-block; width: 7px; height: 7px; margin-right: 6px; vertical-align: middle;"></span>Cierre de preventa: <strong id="contador-cierre-tiempo" style="font-variant-numeric: tabular-nums;"></strong>';
+    tiempoEl = document.getElementById('contador-cierre-tiempo');
+  }
+
   const ahora = new Date();
   const cierre = new Date(ahora);
-  // Próximo jueves a las 20:00 h
   const diasHastaJueves = (4 - ahora.getDay() + 7) % 7;
   cierre.setDate(ahora.getDate() + diasHastaJueves);
   cierre.setHours(20, 0, 0, 0);
@@ -134,7 +140,7 @@ function actualizarCuentaRegresiva() {
   const ss = String(segs).padStart(2, '0');
   const parteDias = dias > 0 ? `${dias} ${dias === 1 ? 'día' : 'días'} · ` : '';
 
-  el.innerHTML = `<span class="punto-vivo" style="display: inline-block; width: 7px; height: 7px; margin-right: 6px; vertical-align: middle;"></span>Cierre de preventa: <strong style="font-variant-numeric: tabular-nums;">${parteDias}${hh}h ${mm}m ${ss}s</strong>`;
+  tiempoEl.textContent = `${parteDias}${hh}h ${mm}m ${ss}s`;
 }
 
 /* ================= CAMPAÑA DE RUTA ================= */
@@ -981,16 +987,35 @@ document.addEventListener('DOMContentLoaded', () => {
   actualizarCuentaRegresiva();
   setInterval(actualizarCuentaRegresiva, 1000);
 
-  // Sombra en header + línea dorada de progreso al bajar
-  window.addEventListener('scroll', () => {
-    const scrollY = window.scrollY;
-    document.getElementById('encabezado-principal')?.classList.toggle('scrolled', scrollY > 12);
+  // Sombra en header + línea dorada de progreso acelerada por GPU
+  const headerPrincipal = document.getElementById('encabezado-principal');
+  const lineaScroll = document.getElementById('linea-scroll');
+  if (lineaScroll) {
+    lineaScroll.style.width = '100%';
+    lineaScroll.style.transformOrigin = 'left center';
+    lineaScroll.style.transform = 'scaleX(0)';
+  }
 
-    const docAltura = document.documentElement.scrollHeight - window.innerHeight;
-    const progreso = docAltura > 0 ? Math.min(100, (scrollY / docAltura) * 100) : 0;
-    const linea = document.getElementById('linea-scroll');
-    if (linea) linea.style.width = `${progreso}%`;
-  });
+  let scrollPendiente = false;
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (scrollPendiente) return;
+      scrollPendiente = true;
+      requestAnimationFrame(() => {
+        const scrollY = window.scrollY;
+        headerPrincipal?.classList.toggle('scrolled', scrollY > 12);
+
+        if (lineaScroll) {
+          const docAltura = document.documentElement.scrollHeight - window.innerHeight;
+          const progreso = docAltura > 0 ? Math.min(1, Math.max(0, scrollY / docAltura)) : 0;
+          lineaScroll.style.transform = `scaleX(${progreso})`;
+        }
+        scrollPendiente = false;
+      });
+    },
+    { passive: true }
+  );
 
   // Cerrar con Escape
   document.addEventListener('keydown', e => {

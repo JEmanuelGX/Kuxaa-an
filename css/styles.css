@@ -185,7 +185,7 @@ h1, h2, h3, h4, .fuente-editorial {
   height: 2.5px;
   width: 0%;
   background: linear-gradient(90deg, var(--hoja), var(--miel-brillo));
-  transition: width 0.1s linear;
+  will-change: transform;
 }
 
 .encabezado-inner {
@@ -2459,24 +2459,17 @@ body.trazabilidad-solo-lectura .tarjeta-etiqueta-wrap {
   }
 
   /* Encabezado siempre en una sola fila y misma altura en todas las vistas */
-  header :has(> .nav-principal) {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  .encabezado-inner {
     flex-wrap: nowrap;
     gap: 0.5rem;
   }
 
-  header :has(> .nav-principal) > :first-child {
+  .marca {
     min-width: 0;
     flex: 1 1 auto;
   }
 
-  /* Contenedor de botones derechos (canasta / exportar + menú ≡) siempre lado a lado */
-  header :has(> .nav-principal) > div:has(> button):not(#menu-movil) {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
+  .acciones-header {
     flex-wrap: nowrap;
     flex-shrink: 0;
     gap: 0.4rem;
@@ -2513,11 +2506,43 @@ body.trazabilidad-solo-lectura .tarjeta-etiqueta-wrap {
 }
 
 @media (max-width: 480px) {
-  /* Compacta levemente el botón de acción junto al menú para que el subtítulo no se parta */
-  header :has(> .nav-principal) > div:has(> button):not(#menu-movil) button,
-  header :has(> .nav-principal) > div:has(> button):not(#menu-movil) a {
+  /* Compacta el botón de acción junto al menú para que el subtítulo no se parta */
+  .acciones-header .btn-canasta-header,
+  .acciones-header a {
     padding-left: 0.65rem;
     padding-right: 0.65rem;
     white-space: nowrap;
+  }
+}
+
+/* ================= RENDIMIENTO MÓVIL ================= */
+@media (max-width: 900px) {
+  .backdrop,
+  .roles-backdrop,
+  .encabezado,
+  .sello-ubicacion,
+  .tarjeta-ruta,
+  .badge-origen,
+  .btn-cristal {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .encabezado {
+    background: rgba(255, 253, 249, 0.98);
+  }
+
+  .backdrop,
+  .roles-backdrop {
+    background: rgba(16, 32, 22, 0.6);
+  }
+
+  .badge-origen {
+    background: rgba(21, 49, 32, 0.92);
+  }
+
+  /* Pausa animaciones infinitas decorativas en móvil para ahorrar GPU */
+  .barra-relleno::after {
+    animation: none;
   }
 }
