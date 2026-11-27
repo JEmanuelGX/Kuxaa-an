@@ -1,0 +1,761 @@
+/* ================= PANEL PRODUCTOR ================= */
+.hero-productor {
+  background: linear-gradient(118deg, var(--selva) 0%, #1f4730 65%, #2b593c 100%);
+  color: #fffdf9;
+  border-radius: 22px;
+  padding: 1.85rem 2rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  box-shadow: var(--sombra-md);
+}
+
+.estado-campo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 253, 249, 0.13);
+  border: 1px solid rgba(255, 253, 249, 0.25);
+  color: #f4ead6;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.32rem 0.8rem;
+  border-radius: 999px;
+  margin-bottom: 0.75rem;
+}
+
+.hero-productor h2 {
+  font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+  line-height: 1.12;
+  color: #fffdf9;
+  margin-bottom: 0.35rem;
+}
+
+.hero-productor p {
+  font-size: 0.9rem;
+  color: #dce4de;
+  max-width: 54ch;
+}
+
+.controles-hero-productor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.select-productor {
+  background: rgba(255, 253, 249, 0.14);
+  border: 1px solid rgba(255, 253, 249, 0.32);
+  color: #fffdf9;
+  padding: 0.65rem 0.95rem;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.select-productor option {
+  color: var(--texto);
+  background: var(--superficie);
+}
+
+/* KPIs superiores */
+.grid-kpis-productor {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.kpi-box {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  padding: 1.1rem 1.2rem;
+  box-shadow: var(--sombra-sm);
+}
+
+.kpi-box.alerta-kpi {
+  border-color: #e9c996;
+  background: linear-gradient(180deg, #fffdf9 0%, #fdf6e9 100%);
+}
+
+.kpi-etiqueta {
+  display: block;
+  font-size: 0.73rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--texto-suave);
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+
+.kpi-valor {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.65rem;
+  color: var(--selva);
+  line-height: 1.1;
+  margin-bottom: 0.2rem;
+}
+
+.kpi-box.alerta-kpi .kpi-valor {
+  color: var(--tierra);
+}
+
+.kpi-sub {
+  font-size: 0.76rem;
+  color: var(--texto-suave);
+}
+
+/* Layout principal 2 columnas */
+.layout-productor {
+  display: grid;
+  grid-template-columns: 1.55fr 0.9fr;
+  gap: 1.6rem;
+  align-items: start;
+}
+
+.columna-principal-prod {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.panel-seccion {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  padding: 1.4rem 1.5rem;
+  box-shadow: var(--sombra-sm);
+}
+
+.panel-seccion-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1.1rem;
+}
+
+.panel-seccion-header h3 {
+  font-size: 1.28rem;
+  color: var(--selva);
+}
+
+.contador-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  background: var(--papel);
+  color: var(--texto-suave);
+  border: 1px solid var(--borde);
+}
+
+.contador-pill.urgente {
+  background: #fcebd4;
+  color: #934e0a;
+  border-color: #ecc992;
+}
+
+/* ================= ALERTAS DE MERMA ================= */
+.lista-alertas {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.alerta-merma-card {
+  border: 1px solid #ecc992;
+  border-left: 4px solid var(--miel);
+  background: #fffaf1;
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  animation: subirSuave 0.35s ease both;
+}
+
+.alerta-merma-card.critica {
+  border-color: #e8bcb6;
+  border-left-color: var(--rojo-alerta);
+  background: #fff6f5;
+}
+
+.alerta-info {
+  flex: 1 1 250px;
+}
+
+.alerta-titulo-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.25rem;
+}
+
+.alerta-titulo-fila strong {
+  font-size: 0.95rem;
+  color: var(--texto);
+}
+
+.tag-dias {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: #f6dec0;
+  color: #8c4807;
+}
+
+.alerta-merma-card.critica .tag-dias {
+  background: #fadbd7;
+  color: var(--rojo-alerta);
+}
+
+.tag-rescatado {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: var(--hoja-suave);
+  color: var(--hoja);
+}
+
+.alerta-info p {
+  font-size: 0.81rem;
+  color: var(--texto-suave);
+}
+
+.alerta-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.btn-descuento {
+  background: var(--miel);
+  color: #fffdf9;
+  font-size: 0.81rem;
+  padding: 0.54rem 0.9rem;
+}
+
+.btn-descuento:hover {
+  background: #ad6815;
+}
+
+.btn-revertir {
+  background: var(--hoja-suave);
+  color: var(--selva);
+  border: 1px solid #c3dfc9;
+  font-size: 0.8rem;
+  padding: 0.52rem 0.85rem;
+}
+
+.btn-merma {
+  background: transparent;
+  color: var(--rojo-alerta);
+  border: 1px solid #e4b8b2;
+  font-size: 0.81rem;
+  padding: 0.52rem 0.85rem;
+}
+
+.btn-merma:hover {
+  background: #fcebe9;
+}
+
+.sin-alertas {
+  background: var(--hoja-suave);
+  color: var(--selva);
+  border-radius: 14px;
+  padding: 1rem 1.2rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+/* ================= INVENTARIO EN TIEMPO REAL ================= */
+.lista-inventario {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.item-inventario {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.95rem;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background: #fffefb;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.item-inventario:hover {
+  border-color: #cfc3ab;
+  box-shadow: var(--sombra-sm);
+}
+
+.inv-foto {
+  width: 76px;
+  height: 76px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #e6dfd1;
+}
+
+.inv-detalle h4 {
+  font-size: 1.02rem;
+  color: var(--selva);
+  line-height: 1.25;
+  margin-bottom: 0.2rem;
+}
+
+.inv-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.8rem;
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+  margin-bottom: 0.35rem;
+}
+
+.inv-precio-linea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+}
+
+.inv-precio-linea strong {
+  color: var(--selva);
+  font-size: 0.96rem;
+}
+
+.inv-controles {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+}
+
+.stepper-stock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--papel);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 0.25rem 0.35rem;
+}
+
+.stepper-stock span {
+  min-width: 56px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--selva);
+}
+
+.inv-links {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.btn-mini {
+  padding: 0.38rem 0.72rem;
+  font-size: 0.76rem;
+  border-radius: 9px;
+}
+
+/* ================= SIDEBAR LOGÍSTICA Y BITÁCORA ================= */
+.sidebar-productor {
+  display: grid;
+  gap: 1.35rem;
+  position: sticky;
+  top: 5.4rem;
+}
+
+.card-ruta-prod {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  padding: 1.4rem;
+  box-shadow: var(--sombra-sm);
+}
+
+.card-bitacora {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  padding: 1.35rem;
+  box-shadow: var(--sombra-sm);
+}
+
+.card-bitacora h4 {
+  font-size: 1.05rem;
+  color: var(--selva);
+  margin-bottom: 0.75rem;
+}
+
+.lista-bitacora {
+  list-style: none;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.bitacora-item {
+  font-size: 0.8rem;
+  padding: 0.65rem 0.8rem;
+  background: var(--papel);
+  border-radius: 11px;
+  border-left: 3px solid var(--hoja);
+  color: var(--texto);
+}
+
+.bitacora-item.merma {
+  border-left-color: var(--rojo-alerta);
+  background: #fcf4f3;
+}
+
+.bitacora-item small {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 0.72rem;
+  margin-top: 0.15rem;
+}
+
+/* ================= FORMULARIO EN MODAL ================= */
+.modal-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+
+.campo-full {
+  grid-column: 1 / -1;
+}
+
+.modal-header-simple {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 1.5rem;
+  border-bottom: 1px solid var(--borde);
+}
+
+.modal-header-simple h3 {
+  font-size: 1.25rem;
+  color: var(--selva);
+}
+
+.modal-body-form {
+  padding: 1.35rem 1.5rem 1.5rem;
+  overflow-y: auto;
+  max-height: calc(90dvh - 70px);
+}
+
+.modal-body-form textarea {
+  width: 100%;
+  padding: 0.6rem 0.78rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: var(--texto);
+  resize: vertical;
+  min-height: 66px;
+}
+
+.modal-body-form textarea:focus {
+  outline: none;
+  border-color: var(--selva);
+  box-shadow: 0 0 0 3px rgba(21, 49, 32, 0.12);
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1020px) {
+  .grid-kpis-productor {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .layout-productor {
+    grid-template-columns: 1fr;
+  }
+  .sidebar-productor {
+    position: static;
+  }
+}
+
+@media (max-width: 680px) {
+  .hero-productor {
+    padding: 1.4rem;
+  }
+  .controles-hero-productor {
+    width: 100%;
+  }
+  .select-productor,
+  .controles-hero-productor .btn {
+    width: 100%;
+  }
+  .item-inventario {
+    grid-template-columns: 64px 1fr;
+  }
+  .inv-foto {
+    width: 64px;
+    height: 64px;
+  }
+  .inv-controles {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.65rem;
+    border-top: 1px dashed var(--borde);
+  }
+  .modal-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .grid-kpis-productor {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ================= SIMULADOR MODO SIN SEÑAL / STARLINK ================= */
+.barra-conectividad-campo {
+  background: var(--superficie);
+  border: 1px solid #c5decb;
+  border-radius: 18px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--sombra-sm);
+  display: grid;
+  gap: 0.9rem;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.barra-conectividad-campo.offline {
+  border-color: #e6b89c;
+  background: linear-gradient(180deg, #fffdf9 0%, #fff6ee 100%);
+}
+
+.conectividad-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.conectividad-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.15rem;
+}
+
+.badge-red-campo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.34rem 0.8rem;
+  border-radius: 999px;
+  background: var(--hoja-suave);
+  color: var(--selva);
+}
+
+.barra-conectividad-campo.offline .badge-red-campo {
+  background: #fadbd7;
+  color: var(--rojo-alerta);
+}
+
+.punto-red {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--hoja);
+  box-shadow: 0 0 0 3px rgba(47, 107, 67, 0.22);
+}
+
+.barra-conectividad-campo.offline .punto-red {
+  background: var(--rojo-alerta);
+  box-shadow: 0 0 0 3px rgba(180, 58, 47, 0.22);
+}
+
+.telemetria-equipo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+}
+
+.telemetria-equipo strong {
+  color: var(--selva);
+}
+
+.conectividad-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.btn-offline-toggle {
+  background: var(--papel);
+  border: 1px solid var(--borde);
+  color: var(--texto);
+  font-size: 0.8rem;
+  padding: 0.52rem 0.9rem;
+}
+
+.btn-offline-toggle:hover {
+  border-color: var(--rojo-alerta);
+  color: var(--rojo-alerta);
+  background: #fff6f5;
+}
+
+.btn-starlink-sync {
+  background: var(--selva);
+  color: #fffdf9;
+  font-size: 0.82rem;
+  padding: 0.54rem 1rem;
+  box-shadow: 0 6px 16px rgba(21, 49, 32, 0.2);
+}
+
+.btn-starlink-sync:hover {
+  background: var(--selva-hover);
+}
+
+.btn-starlink-sync.con-pendientes {
+  background: var(--miel);
+  color: #fffdf9;
+}
+
+.btn-starlink-sync.con-pendientes:hover {
+  background: #ad6815;
+}
+
+.btn-demo-offline {
+  background: #fff;
+  border: 1px dashed #c89f68;
+  color: #8a4f0a;
+  font-size: 0.78rem;
+  padding: 0.48rem 0.85rem;
+}
+
+.btn-demo-offline:hover {
+  background: #fdf4e4;
+}
+
+/* Barra de progreso de enlace satelital */
+.progreso-starlink-box {
+  display: none;
+  background: #132c1d;
+  color: #fffdf9;
+  border-radius: 12px;
+  padding: 0.8rem 1rem;
+}
+
+.progreso-starlink-box.visible {
+  display: block;
+  animation: subirSuave 0.25s ease;
+}
+
+.progreso-starlink-texto {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #f4c878;
+  margin-bottom: 0.45rem;
+}
+
+.progreso-starlink-pista {
+  height: 7px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progreso-starlink-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #52b788, #f4c878);
+  border-radius: 999px;
+  transition: width 0.45s ease;
+}
+
+/* Cola local de cosechas pendientes */
+.cola-offline-wrap {
+  display: none;
+  border-top: 1px dashed #e2c5a6;
+  padding-top: 0.85rem;
+}
+
+.cola-offline-wrap.visible {
+  display: block;
+}
+
+.cola-offline-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #8a4f0a;
+}
+
+.lista-cola-offline {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.item-cola-offline {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  background: #ffffff;
+  border: 1px solid #ebd4b8;
+  border-left: 4px solid var(--miel);
+  border-radius: 11px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.8rem;
+}
+
+.item-cola-offline strong {
+  color: var(--selva);
+}
+
+.tag-cola-pendiente {
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: #fcebd4;
+  color: #8f5008;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+}
+
+.bitacora-item.offline {
+  border-left-color: var(--miel);
+  background: #fdf7ec;
+}

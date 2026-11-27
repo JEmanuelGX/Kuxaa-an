@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuxa'an | Mercado Local y Trazabilidad</title>
+  <meta name="description" content="Cosecha fresca de El Ingenio y Álvaro Obregón directo a Chetumal con trazabilidad QR y 80% de pago directo al productor." />
+  <meta property="og:title" content="Kuxa'an | Mercado Local y Trazabilidad Rural" />
+  <meta property="og:description" content="Preventa semanal sin intermediarios: miel artesanal, hortalizas y trazabilidad QR desde Othón P. Blanco hasta Chetumal." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://victorfernandotorresg-dev.github.io/kuxaan/img/hero-campo.jpg" />
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="barra-aviso">
+    <span>Ruta consolidada de los viernes · <strong>El Ingenio &amp; Álvaro Obregón → Chetumal</strong></span>
+    <span class="pill-cierre" id="contador-cierre">Cierre de preventa: Jueves 20:00 h</span>
+  </div>
+
+  <header class="encabezado" id="encabezado-principal">
+    <div class="encabezado-inner">
+      <a href="index.html" class="marca">
+        <div class="marca-icono">
+  <img src="img/logo-kuxaan.jpg" alt="Logo Kuxa'an" />
+</div>
+        <div class="marca-texto">
+          <h1>Kuxa'an</h1>
+          <span>Colectivo Utsil Koonol · Chetumal</span>
+        </div>
+      </a>
+
+      <nav class="nav-principal" aria-label="Navegación principal">
+        <a href="index.html" class="activo">Tienda Preventa</a>
+        <a href="productor.html">Panel Productor</a>
+        <a href="trazabilidad.html?lote=LOTE-01">Trazabilidad QR</a>
+        <a href="admin.html">Administración</a>
+      </nav>
+
+      <div class="acciones-header">
+        <button type="button" class="btn-canasta-header" onclick="abrirCanasta()" aria-label="Abrir tu canasta">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+          <span class="total-header-texto" id="total-header-canasta">$0.00</span>
+          <span class="badge-header" id="badge-canasta">0</span>
+        </button>
+
+        <button type="button" class="btn-hamburguesa" id="btn-menu-movil" onclick="toggleMenuMovil()" aria-label="Abrir menú">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="menu-movil" id="menu-movil" aria-label="Menú móvil">
+      <a href="index.html" class="activo">Tienda Preventa</a>
+      <a href="productor.html">Panel Productor</a>
+      <a href="trazabilidad.html?lote=LOTE-01">Trazabilidad QR</a>
+      <a href="admin.html">Administración</a>
+    </nav>
+
+    <div class="linea-progreso-scroll" id="linea-scroll"></div>
+  </header>
+
+  <main class="contenedor">
+    <section class="hero-banner">
+      <img src="img/hero-campo.jpg" alt="Cosecha fresca de Othón P. Blanco" class="hero-fondo" onerror="this.style.display='none'" />
+      <div class="hero-velo"></div>
+
+      <div class="hero-contenido">
+        <span class="sello-ubicacion">
+          <span class="punto-vivo"></span>
+          Precios directos de parcela · Sin intermediarios
+        </span>
+        <h2>Cosecha fresca del sur, directo a tu mesa</h2>
+        <p>
+          Compra miel artesanal, hortalizas y productos de milpa a precio justo de origen. Cada envase incluye código QR biodegradable con el nombre del productor y la fecha real de cosecha.
+        </p>
+        <div class="hero-botones">
+          <a href="#catalogo" class="btn btn-miel">Ver cosechas y precios</a>
+          <a href="#transparencia" class="btn btn-cristal">¿Por qué cuesta menos?</a>
+        </div>
+        <div class="hero-confianza">
+          <span>✓ Origen verificado con QR</span>
+          <span>✓ Envío consolidado incluido</span>
+          <span>✓ Recolección en 3 puntos de Chetumal</span>
+        </div>
+      </div>
+
+      <div class="tarjeta-ruta" id="info-ruta"></div>
+    </section>
+
+    <section class="cinta-cifras revelar">
+      <article class="cifra-card">
+        <div class="cifra-num" data-contador="80" data-sufijo="%">80%</div>
+        <h4>Directo al productor</h4>
+        <p>Sin coyotes ni sobrecostos de reventa en ciudad.</p>
+      </article>
+      <article class="cifra-card">
+        <div class="cifra-num" data-contador="100" data-sufijo="%">100%</div>
+        <h4>Lotes trazables con QR</h4>
+        <p>Escanea y conoce quién cultivó y cuándo se cosechó.</p>
+      </article>
+      <article class="cifra-card">
+        <div class="cifra-num" data-contador="3" data-sufijo=" puntos">3 puntos</div>
+        <h4>Recolección en Chetumal</h4>
+        <p>Mercado Local, Parque Principal y Calle Cedro 119C.</p>
+      </article>
+      <article class="cifra-card">
+        <div class="cifra-num" data-contador="30" data-sufijo="%">30%</div>
+        <h4>Menos merma en campo</h4>
+        <p>Preventa asegurada antes de salir de la comunidad.</p>
+      </article>
+    </section>
+
+    <section id="catalogo" class="revelar">
+      <div class="seccion-header">
+        <div>
+          <span class="seccion-eyebrow">Catálogo semanal · Entrega este viernes</span>
+          <h3>Cosechas disponibles a precio directo</h3>
+        </div>
+        <span id="contador-resultados" style="font-size: 0.84rem; color: var(--texto-suave); font-weight: 600;"></span>
+      </div>
+
+      <div class="barra-herramientas">
+        <div class="buscador-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="search" id="buscador" placeholder="Buscar miel, calabaza, El Ingenio..." oninput="renderizarCatalogo()" />
+        </div>
+
+        <div class="filtros">
+          <button type="button" class="btn-filtro activo" onclick="aplicarFiltro('todos', this)">Todos</button>
+          <button type="button" class="btn-filtro" onclick="aplicarFiltro('El Ingenio', this)">El Ingenio</button>
+          <button type="button" class="btn-filtro" onclick="aplicarFiltro('Álvaro Obregón', this)">Álvaro Obregón</button>
+          <button type="button" class="btn-filtro" onclick="aplicarFiltro('miel', this)">Miel</button>
+          <button type="button" class="btn-filtro" onclick="aplicarFiltro('hortalizas', this)">Hortalizas</button>
+        </div>
+
+        <select id="orden-productos" class="select-orden" onchange="renderizarCatalogo()" aria-label="Ordenar productos">
+          <option value="defecto">Ordenar: Destacados</option>
+          <option value="precio-asc">Precio: menor a mayor</option>
+          <option value="precio-desc">Precio: mayor a menor</option>
+          <option value="caducidad">Prioridad de frescura</option>
+        </select>
+      </div>
+
+      <div class="grid-productos" id="lista-productos"></div>
+    </section>
+
+    <section id="transparencia" class="bloque-transparencia revelar">
+      <div>
+        <span class="seccion-eyebrow" style="color: #f4c878;">Comercio justo y precios claros</span>
+        <h3>¿Por qué aquí pagas menos y el campo gana más?</h3>
+        <p>
+          En la cadena tradicional, el precio sube entre intermediarios y fletes individuales. En Kuxa'an reunimos todos los pedidos de Chetumal en una sola ruta semanal y entregamos en puntos aliados. Así tú compras más fresco y barato, y el productor recibe el 80% limpio de cada peso.
+        </p>
+      </div>
+
+      <div class="reparto-visual">
+        <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700;">
+          <span>Destino de cada $100 MXN</span>
+          <span style="color: #f4c878;">Transparencia total</span>
+        </div>
+        <div class="barra-reparto" aria-label="80% productor y 20% operación logística">
+          <div class="seg-productor"></div>
+          <div class="seg-colectivo"></div>
+        </div>
+        <div class="leyenda-reparto">
+          <div class="leyenda-item">
+            <span class="dot-leyenda" style="background: #6cd495;"></span>
+            <div><strong>$80 MXN (80%) directo al productor</strong> de El Ingenio y Álvaro Obregón antes de viajar.</div>
+          </div>
+          <div class="leyenda-item">
+            <span class="dot-leyenda" style="background: #e8a74a;"></span>
+            <div><strong>$20 MXN (20%) logística colectiva:</strong> gasolina de ruta semanal, conectividad rural Starlink y etiquetas QR biodegradables sin BPA.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="como-funciona" class="seccion-extra revelar">
+      <div class="seccion-header">
+        <div>
+          <span class="seccion-eyebrow">Proceso simple y seguro</span>
+          <h3>Así llega tu pedido desde la parcela</h3>
+        </div>
+      </div>
+
+      <div class="grid-pasos">
+        <article class="paso-card">
+          <div class="paso-num">1</div>
+          <h4>Cosecha registrada en comunidad</h4>
+          <p>El equipo acude a El Ingenio y Álvaro Obregón con internet satelital portátil para registrar lotes frescos e imprimir sus etiquetas QR.</p>
+        </article>
+        <article class="paso-card">
+          <div class="paso-num">2</div>
+          <h4>Apartas sin pagar envío extra</h4>
+          <p>Eliges tus productos y tu punto en Chetumal. Al reunir $1,000 MXN confirmamos la salida del viernes con pago asegurado.</p>
+        </article>
+        <article class="paso-card">
+          <div class="paso-num">3</div>
+          <h4>Recoges y verificas tu QR</h4>
+          <p>Pasas el viernes por tu canasta. Escaneas la etiqueta en tu celular y confirmas productor, comunidad y fecha de cosecha.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="seccion-extra revelar">
+      <div class="seccion-header">
+        <div>
+          <span class="seccion-eyebrow">Entrega consolidada</span>
+          <h3>Puntos de recolección en Chetumal</h3>
+        </div>
+      </div>
+
+      <div class="grid-puntos">
+        <article class="punto-card">
+          <div>
+            <span class="punto-etiqueta">Viernes · 10:00 a 16:00 h</span>
+            <h4>Mercado Local (Chetumal)</h4>
+            <p>Comercio aliado en zona tradicional de abasto. Ideal para familias que surten su despensa semanal sin desviarse.</p>
+          </div>
+          <button type="button" class="btn btn-qr" onclick="elegirPuntoRapido('Mercado Local (Chetumal)')">Elegir este punto</button>
+        </article>
+
+        <article class="punto-card">
+          <div>
+            <span class="punto-etiqueta">Viernes · 11:00 a 17:00 h</span>
+            <h4>Parque Principal (Chetumal)</h4>
+            <p>Ubicación céntrica cercana a oficinas, restaurantes y cocinas económicas, con validación en tableta QR.</p>
+          </div>
+          <button type="button" class="btn btn-qr" onclick="elegirPuntoRapido('Parque Principal (Chetumal)')">Elegir este punto</button>
+        </article>
+
+        <article class="punto-card">
+          <div>
+            <span class="punto-etiqueta">Viernes · 10:00 a 18:00 h</span>
+            <h4>Punto Consolidado (Calle Cedro 119C)</h4>
+            <p>Sede operativa del Colectivo Utsil Koonol entre Calzada Veracruz y Francisco J. Mújica, C.P. 77019.</p>
+          </div>
+          <button type="button" class="btn btn-qr" onclick="elegirPuntoRapido('Punto de entrega consolidado (Calle Cedro 119C)')">Elegir este punto</button>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie-pagina">
+    <div><strong>Kuxa'an · Colectivo Utsil Koonol</strong> — Plataforma de trazabilidad y logística comunitaria · Calle Cedro 119C, Chetumal, Quintana Roo.</div>
+    <button type="button" onclick="reiniciarDemo()" class="link-demo-reset">Restablecer datos de demostración</button>
+  </footer>
+
+  <!-- Barra flotante de canasta para celular -->
+  <button type="button" class="barra-movil-canasta" id="barra-canasta-movil" onclick="abrirCanasta()">
+    <span id="movil-qty">0 productos en canasta</span>
+    <span id="movil-total">$0.00 MXN →</span>
+  </button>
+
+  <!-- Fondo oscuro compartido -->
+  <div class="backdrop" id="drawer-backdrop" onclick="cerrarTodo()"></div>
+
+  <!-- Drawer lateral de Canasta -->
+  <aside class="drawer-canasta" id="drawer-canasta" aria-label="Tu canasta de preventa">
+    <div class="drawer-header">
+      <div>
+        <h3>Tu canasta</h3>
+        <span id="contador-items" style="font-size: 0.78rem; color: var(--texto-suave);">0 productos</span>
+      </div>
+      <button type="button" class="btn-cerrar" onclick="cerrarCanasta()" aria-label="Cerrar canasta">✕</button>
+    </div>
+
+    <div class="aviso-impacto-canasta" id="aviso-canasta-ruta">
+      Cada preventa acerca la ruta consolidada del viernes.
+    </div>
+
+    <form id="form-preventa" onsubmit="confirmarPedido(event)" style="display: flex; flex-direction: column; flex: 1; min-height: 0;">
+      <div class="drawer-cuerpo">
+        <div class="drawer-seccion-titulo">Productos seleccionados</div>
+        <div id="items-carrito"></div>
+
+        <div class="drawer-datos-envio">
+          <div class="drawer-seccion-titulo">Datos de recolección en Chetumal</div>
+          <div class="campo">
+            <label for="cliente-nombre">Nombre o comercio</label>
+            <input type="text" id="cliente-nombre" placeholder="Ej. Familia Pérez / Cocina Lupita" required />
+          </div>
+
+          <div class="campo" style="margin-bottom: 0;">
+            <label for="punto-recoleccion">Punto de recolección</label>
+            <select id="punto-recoleccion"></select>
+          </div>
+          <div class="mis-pedidos-bloque" id="mis-pedidos-bloque"></div>
+        </div>
+      </div>
+
+      <div class="drawer-pie">
+        <div class="resumen-total">
+          <div class="resumen-fila ahorro" id="fila-ahorro" style="display: none;">
+            <span>Ahorro estimado frente a tienda tradicional</span>
+            <span id="ahorro-canasta">$0.00 MXN</span>
+          </div>
+          <div class="resumen-fila">
+            <span>Directo al productor (80%)</span>
+            <strong id="pago-productor">$0.00 MXN</strong>
+          </div>
+          <div class="resumen-fila">
+            <span>Logística consolidada (20%)</span>
+            <span id="aporte-colectivo">$0.00 MXN</span>
+          </div>
+          <div class="resumen-fila total">
+            <span>Total preventa</span>
+            <span id="total-carrito">$0.00 MXN</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primario" style="width: 100%; padding: 0.85rem;">
+          Confirmar preventa
+        </button>
+      </div>
+    </form>
+  </aside>
+
+  <!-- Modal Vista Rápida de Producto -->
+  <div class="modal" id="modal-producto" role="dialog" aria-modal="true" aria-label="Detalle del producto">
+    <div class="modal-caja" id="modal-producto-contenido"></div>
+  </div>
+
+  <!-- Modal Comprobante de Preventa -->
+  <div class="modal" id="modal-recibo" role="dialog" aria-modal="true" aria-label="Comprobante de preventa">
+    <div class="modal-caja modal-chico" id="modal-recibo-contenido"></div>
+  </div>
+
+  <!-- Modal Seguimiento Privado de Pedido -->
+  <div class="modal" id="modal-rastreo" role="dialog" aria-modal="true" aria-label="Seguimiento de mi pedido">
+    <div class="modal-caja modal-chico" id="modal-rastreo-contenido"></div>
+  </div>
+
+  <div id="toast-aviso" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/roles-demo.js"></script>
+</body>
+</html>

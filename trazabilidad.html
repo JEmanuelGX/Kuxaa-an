@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuxa'an | Trazabilidad y Origen QR</title>
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/trazabilidad.css" />
+</head>
+<body>
+  <div class="barra-aviso">
+    <span>Verificación pública de origen · <strong>100% de lotes etiquetados con QR biodegradable (sin BPA)</strong></span>
+  </div>
+
+  <header class="encabezado" id="encabezado-principal">
+    <div class="encabezado-inner">
+      <a href="index.html" class="marca">
+        <div class="marca-icono">
+  <img src="img/logo-kuxaan.jpg" alt="Logo Kuxa'an" />
+</div>
+        <div class="marca-texto">
+          <h1>Kuxa'an</h1>
+          <span>Colectivo Utsil Koonol · Chetumal</span>
+        </div>
+      </a>
+
+      <nav class="nav-principal" aria-label="Navegación principal">
+        <a href="index.html">Tienda Preventa</a>
+        <a href="productor.html">Panel Productor</a>
+        <a href="trazabilidad.html?lote=LOTE-01" class="activo">Trazabilidad QR</a>
+        <a href="admin.html">Administración</a>
+      </nav>
+
+      <div class="acciones-header">
+        <a href="index.html#catalogo" class="btn-canasta-header btn-volver-tienda" style="text-decoration: none;">
+          ← Ir a tienda
+        </a>
+        <button type="button" class="btn-hamburguesa" onclick="toggleMenuMovil()" aria-label="Abrir menú">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="menu-movil" id="menu-movil" aria-label="Menú móvil">
+      <a href="index.html">Tienda Preventa</a>
+      <a href="productor.html">Panel Productor</a>
+      <a href="trazabilidad.html?lote=LOTE-01" class="activo">Trazabilidad QR</a>
+      <a href="admin.html">Administración</a>
+    </nav>
+
+    <div class="linea-progreso-scroll" id="linea-scroll"></div>
+  </header>
+
+  <main class="contenedor">
+    <section class="barra-selector-lotes">
+      <div class="selector-chips">
+        <span class="selector-etiqueta">Lotes activos:</span>
+        <div id="selector-lotes-chips" style="display: flex; flex-wrap: wrap; gap: 0.45rem;"></div>
+      </div>
+
+      <form class="busqueda-lote-form" onsubmit="buscarPorCodigo(event)">
+        <input type="text" id="input-codigo-lote" placeholder="Buscar ej. LOTE-02" aria-label="Código de lote" />
+        <button type="submit" class="btn btn-primario" style="padding: 0.48rem 0.9rem; font-size: 0.82rem;">Consultar</button>
+      </form>
+    </section>
+
+    <section class="layout-trazabilidad">
+      <!-- Ficha pública verificada -->
+      <article class="pasaporte-card" id="pasaporte-origen"></article>
+
+      <!-- Columna derecha: QR real + Etiqueta térmica imprimible -->
+      <aside class="panel-qr-columna">
+        <div class="tarjeta-qr-vivo">
+          <span class="seccion-eyebrow">Código escaneable en vivo</span>
+          <h3>Pasaporte digital QR</h3>
+          <p>Escanea desde cualquier celular para verificar el origen de este lote sin instalar aplicaciones.</p>
+
+          <div class="marco-qr" id="qr-principal"></div>
+          <div class="url-preview" id="url-lote-texto"></div>
+
+          <div class="acciones-qr-grid">
+            <button type="button" class="btn btn-qr" onclick="copiarEnlaceLote()">Copiar enlace</button>
+            <button type="button" class="btn btn-primario" onclick="descargarQrPng()">Descargar PNG</button>
+          </div>
+        </div>
+
+        <div class="tarjeta-etiqueta-wrap">
+          <div class="etiqueta-header-info">
+            <h4>Etiqueta térmica (campo)</h4>
+            <span>80×50 mm · Sin BPA</span>
+          </div>
+
+          <div class="etiqueta-termica" id="area-etiqueta">
+            <div class="etiqueta-top">
+              <span class="etiqueta-marca">Kuxa'an · Utsil Koonol</span>
+              <span class="etiqueta-lote-code" id="etiqueta-codigo">LOTE-01</span>
+            </div>
+
+            <div class="etiqueta-contenido">
+              <div class="qr-mini" id="qr-etiqueta-mini"></div>
+              <div class="etiqueta-datos">
+                <strong id="etiqueta-producto">Producto</strong>
+                <div id="etiqueta-productor">Productor</div>
+                <div id="etiqueta-origen">Origen</div>
+                <div class="etiqueta-fechas-linea" id="etiqueta-fechas">Fechas</div>
+              </div>
+            </div>
+
+            <div class="etiqueta-pie">
+              <span>Escanea y verifica</span>
+              <span>Papel biodegradable · Sin BPA</span>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primario no-imprimir" style="width: 100%;" onclick="imprimirEtiquetaTermica()">
+            Imprimir etiqueta térmica
+          </button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="pie-pagina">
+    <strong>Kuxa'an · Colectivo Utsil Koonol</strong> — Sistema de Trazabilidad Rural · Othón P. Blanco, Quintana Roo.
+  </footer>
+
+  <div id="toast-aviso" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/mapa-ruta.js"></script>
+  <script src="js/trazabilidad.js"></script>
+  <script src="js/roles-demo.js"></script>
+</body>
+</html>

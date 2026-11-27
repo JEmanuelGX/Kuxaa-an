@@ -1,0 +1,765 @@
+/* ================= TRAZABILIDAD QR ================= */
+.btn-volver-tienda {
+  white-space: nowrap;
+}
+
+.barra-selector-lotes {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  padding: 0.9rem 1.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--sombra-sm);
+}
+
+.selector-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.selector-etiqueta {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--texto-suave);
+  margin-right: 0.25rem;
+}
+
+.chip-lote {
+  background: var(--papel);
+  border: 1px solid var(--borde);
+  color: var(--texto);
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.81rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chip-lote:hover {
+  border-color: var(--selva);
+  color: var(--selva);
+}
+
+.chip-lote.activo {
+  background: var(--selva);
+  border-color: var(--selva);
+  color: #fffdf9;
+}
+
+.busqueda-lote-form {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.busqueda-lote-form input {
+  width: 175px;
+  padding: 0.48rem 0.8rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--papel);
+  font-family: inherit;
+  font-size: 0.82rem;
+  color: var(--texto);
+}
+
+.busqueda-lote-form input:focus {
+  outline: none;
+  background: #fff;
+  border-color: var(--selva);
+}
+
+/* Layout principal 2 columnas */
+.layout-trazabilidad {
+  display: grid;
+  grid-template-columns: 1.45fr 0.95fr;
+  gap: 1.65rem;
+  align-items: start;
+}
+
+/* Tarjeta principal de pasaporte de origen */
+.pasaporte-card {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: var(--sombra-md);
+  animation: subirSuave 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pasaporte-hero {
+  position: relative;
+  min-height: 290px;
+  background: var(--selva);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.15rem 1.4rem 1.45rem;
+}
+
+.pasaporte-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 0;
+}
+
+.pasaporte-velo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(21, 49, 32, 0.38) 0%, rgba(13, 31, 20, 0.88) 100%);
+  z-index: 1;
+}
+
+/* Contenedor flex que impide que las insignias se encimen en móvil */
+.pasaporte-badges-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sello-verificado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(226, 241, 231, 0.96);
+  color: var(--selva);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.36rem 0.8rem;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+}
+
+.badge-frescura-top {
+  background: rgba(21, 49, 32, 0.86);
+  backdrop-filter: blur(6px);
+  color: #f4c878;
+  font-size: 0.73rem;
+  font-weight: 700;
+  padding: 0.35rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 200, 120, 0.38);
+}
+
+.pasaporte-hero-texto {
+  position: relative;
+  z-index: 2;
+  margin-top: 4.5rem;
+  color: #fffdf9;
+}
+
+.pasaporte-hero-texto span {
+  display: inline-block;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f4c878;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.pasaporte-hero-texto h2 {
+  font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+  line-height: 1.12;
+  color: #fffdf9;
+}
+
+.pasaporte-cuerpo {
+  padding: 1.6rem 1.75rem 1.85rem;
+  display: grid;
+  gap: 1.35rem;
+}
+
+/* Datos rápidos del lote */
+.grid-meta-traza {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.meta-box {
+  background: var(--papel);
+  border: 1px solid #eae2d3;
+  border-radius: 14px;
+  padding: 0.8rem 0.9rem;
+}
+
+.meta-box span {
+  display: block;
+  font-size: 0.71rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--texto-suave);
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.meta-box strong {
+  font-size: 0.92rem;
+  color: var(--selva);
+}
+
+/* Ficha del productor */
+.bloque-productor {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.2rem;
+  background: linear-gradient(135deg, #fbf7ef, #f3ecde);
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+}
+
+.avatar-grande {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--selva);
+  color: #f4c878;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.bloque-productor h3 {
+  font-size: 1.15rem;
+  color: var(--selva);
+  margin-bottom: 0.15rem;
+}
+
+.bloque-productor p {
+  font-size: 0.83rem;
+  color: var(--texto-suave);
+}
+
+.zap-tag {
+  display: inline-block;
+  margin-top: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--hoja);
+  background: var(--hoja-suave);
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+/* Tarjetas de cosecha y ecología */
+.grid-criterios {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.criterio-card {
+  background: var(--papel);
+  border-radius: 16px;
+  padding: 1.1rem 1.15rem;
+  border: 1px solid #eae2d3;
+}
+
+.criterio-card h4 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.86rem;
+  color: var(--selva);
+  margin-bottom: 0.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.criterio-card p {
+  font-size: 0.83rem;
+  color: var(--texto-suave);
+}
+
+/* ================= RECORRIDO LOGÍSTICO CON ETAPA ACTIVA ================= */
+.bloque-ruta-traza {
+  border-top: 1px solid var(--borde);
+  padding-top: 1.35rem;
+}
+
+.ruta-traza-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+
+.ruta-traza-header h3 {
+  font-size: 1.2rem;
+  color: var(--selva);
+}
+
+.estado-etapa-resumen {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  background: var(--miel-suave);
+  color: #8a4f0a;
+  border: 1px solid #e7cfa8;
+}
+
+.mapa-ruta-svg {
+  background: #edf4ef;
+  border: 1px solid #cfe2d4;
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1.3rem;
+}
+
+.timeline-traza {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.timeline-item {
+  position: relative;
+  padding-left: 2.4rem;
+  padding-bottom: 1.25rem;
+}
+
+.timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+/* Conector vertical exacto entre centros de cada círculo (nunca sobresale al final) */
+.timeline-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  top: 24px;
+  bottom: -2px;
+  width: 2px;
+  background: #dcd4c6;
+  z-index: 1;
+}
+
+.timeline-item.completado:not(:last-child)::after {
+  background: var(--hoja);
+}
+
+.timeline-item.actual:not(:last-child)::after {
+  background: linear-gradient(180deg, var(--miel) 0%, #dcd4c6 100%);
+}
+
+.timeline-dot {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.timeline-item.completado .timeline-dot {
+  background: var(--hoja);
+  color: #fffdf9;
+  box-shadow: 0 0 0 3px var(--hoja-suave);
+}
+
+.timeline-item.actual .timeline-dot {
+  background: var(--miel);
+  color: #fffdf9;
+  box-shadow: 0 0 0 4px var(--miel-suave);
+}
+
+.timeline-item.actual .timeline-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--miel-brillo);
+  animation: pulsoVivo 1.9s infinite;
+}
+
+.timeline-item.pendiente .timeline-dot {
+  background: var(--superficie);
+  border: 2px solid #bfb6a6;
+  color: #8c8578;
+}
+
+.timeline-contenido {
+  padding: 0.1rem 0;
+}
+
+.timeline-item.actual .timeline-contenido {
+  background: #fdf7ec;
+  border: 1px solid #ead4b1;
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+  margin-top: -0.25rem;
+}
+
+.timeline-fila-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  margin-bottom: 0.2rem;
+}
+
+.timeline-fila-titulo strong {
+  font-size: 0.89rem;
+  color: var(--selva);
+}
+
+.timeline-item.pendiente .timeline-fila-titulo strong {
+  color: var(--texto-suave);
+}
+
+.timeline-tag {
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.timeline-item.completado .timeline-tag {
+  background: var(--hoja-suave);
+  color: var(--hoja);
+}
+
+.timeline-item.actual .timeline-tag {
+  background: var(--miel);
+  color: #fffdf9;
+}
+
+.timeline-item.pendiente .timeline-tag {
+  background: #ece6db;
+  color: #6d736e;
+}
+
+.timeline-contenido p {
+  font-size: 0.81rem;
+  color: var(--texto-suave);
+  line-height: 1.45;
+}
+
+/* ================= COLUMNA DERECHA: QR Y ETIQUETA TÉRMICA ================= */
+.panel-qr-columna {
+  display: grid;
+  gap: 1.35rem;
+  position: sticky;
+  top: 5.4rem;
+}
+
+.tarjeta-qr-vivo {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 22px;
+  padding: 1.45rem;
+  text-align: center;
+  box-shadow: var(--sombra-md);
+}
+
+.tarjeta-qr-vivo h3 {
+  font-size: 1.22rem;
+  color: var(--selva);
+  margin-bottom: 0.25rem;
+}
+
+.tarjeta-qr-vivo p {
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+  margin-bottom: 1.1rem;
+}
+
+.marco-qr {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: #ffffff;
+  border: 2px solid var(--selva);
+  border-radius: 18px;
+  margin-bottom: 0.9rem;
+  min-width: 196px;
+  min-height: 196px;
+  box-shadow: var(--sombra-sm);
+}
+
+.marco-qr img,
+.marco-qr canvas {
+  display: block;
+  border-radius: 6px;
+}
+
+.url-preview {
+  background: var(--papel);
+  border: 1px dashed var(--borde);
+  border-radius: 10px;
+  padding: 0.5rem 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.73rem;
+  color: var(--texto-suave);
+  word-break: break-all;
+  margin-bottom: 1rem;
+}
+
+.acciones-qr-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+
+/* ================= ETIQUETA TÉRMICA PROPORCIONADA (80×50 mm) ================= */
+.tarjeta-etiqueta-wrap {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 22px;
+  padding: 1.35rem;
+  box-shadow: var(--sombra-sm);
+}
+
+.etiqueta-header-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.95rem;
+}
+
+.etiqueta-header-info h4 {
+  font-size: 1rem;
+  color: var(--selva);
+}
+
+.etiqueta-header-info span {
+  font-size: 0.71rem;
+  font-weight: 700;
+  color: var(--tierra);
+  background: var(--miel-suave);
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.etiqueta-termica {
+  width: 100%;
+  max-width: 344px;
+  min-height: 208px;
+  margin: 0 auto 1.05rem;
+  background: #fcfaf4;
+  border: 1.8px dashed #7a7060;
+  border-radius: 12px;
+  padding: 0.85rem 0.95rem;
+  color: #141414;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.65rem;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.etiqueta-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1.5px solid #161616;
+  padding-bottom: 0.42rem;
+}
+
+.etiqueta-marca {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.etiqueta-lote-code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.73rem;
+  font-weight: 700;
+  background: #141414;
+  color: #ffffff;
+  padding: 0.14rem 0.48rem;
+  border-radius: 4px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.etiqueta-contenido {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.qr-mini {
+  background: #ffffff;
+  padding: 5px;
+  border: 1.2px solid #1a1a1a;
+  border-radius: 6px;
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.qr-mini img,
+.qr-mini canvas {
+  width: 80px !important;
+  height: 80px !important;
+  display: block;
+}
+
+.etiqueta-datos {
+  font-size: 0.72rem;
+  line-height: 1.34;
+  display: grid;
+  gap: 0.16rem;
+}
+
+.etiqueta-datos strong {
+  display: block;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  margin-bottom: 0.12rem;
+  color: #0e0e0e;
+}
+
+.etiqueta-fechas-linea {
+  margin-top: 0.18rem;
+  padding-top: 0.18rem;
+  border-top: 1px solid #d6cfc2;
+  font-weight: 700;
+  font-size: 0.69rem;
+}
+
+.etiqueta-pie {
+  padding-top: 0.4rem;
+  border-top: 1px dashed #6e6e6e;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.61rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #2b2b2b;
+  white-space: nowrap;
+}
+
+/* ================= IMPRESIÓN EXCLUSIVA DE ETIQUETA 80×50 mm ================= */
+@media print {
+  body {
+    background: #fff !important;
+    background-image: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .barra-aviso,
+  .encabezado,
+  .barra-selector-lotes,
+  .pasaporte-card,
+  .tarjeta-qr-vivo,
+  .etiqueta-header-info,
+  .no-imprimir,
+  .pie-pagina,
+  .toast {
+    display: none !important;
+  }
+  .contenedor,
+  .layout-trazabilidad,
+  .panel-qr-columna,
+  .tarjeta-etiqueta-wrap {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+  .etiqueta-termica {
+    width: 82mm !important;
+    max-width: 82mm !important;
+    height: 51mm !important;
+    min-height: 51mm !important;
+    padding: 4mm 4.5mm !important;
+    border: 1.2pt solid #141414 !important;
+    border-radius: 3mm !important;
+    background: #ffffff !important;
+    margin: 4mm !important;
+    box-sizing: border-box !important;
+  }
+  .etiqueta-pie {
+    font-size: 6pt !important;
+  }
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 960px) {
+  .layout-trazabilidad {
+    grid-template-columns: 1fr;
+  }
+  .panel-qr-columna {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid-meta-traza,
+  .grid-criterios,
+  .acciones-qr-grid {
+    grid-template-columns: 1fr;
+  }
+  .pasaporte-hero {
+    min-height: 255px;
+    padding: 1rem 1.15rem 1.25rem;
+  }
+  .pasaporte-hero-texto {
+    margin-top: 2.5rem;
+  }
+  .pasaporte-cuerpo {
+    padding: 1.25rem;
+  }
+  .busqueda-lote-form {
+    width: 100%;
+  }
+  .busqueda-lote-form input {
+    flex: 1;
+  }
+  .btn-volver-tienda {
+    padding: 0.46rem 0.78rem;
+    font-size: 0.78rem;
+  }
+  .etiqueta-pie {
+    font-size: 0.56rem;
+  }
+}

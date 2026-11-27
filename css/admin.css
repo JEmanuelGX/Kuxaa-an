@@ -1,0 +1,880 @@
+/* ================= PANEL DE ADMINISTRACIÓN ================= */
+.hero-admin {
+  background: linear-gradient(122deg, #11291b 0%, var(--selva) 58%, #214a32 100%);
+  color: #fffdf9;
+  border-radius: 22px;
+  padding: 1.75rem 2rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  box-shadow: var(--sombra-md);
+}
+
+.status-infra-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 253, 249, 0.12);
+  border: 1px solid rgba(255, 253, 249, 0.24);
+  color: #f3ead7;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  margin-bottom: 0.7rem;
+}
+
+.hero-admin h2 {
+  font-size: clamp(1.55rem, 2.5vw, 2.1rem);
+  line-height: 1.12;
+  color: #fffdf9;
+  margin-bottom: 0.3rem;
+}
+
+.hero-admin p {
+  font-size: 0.88rem;
+  color: #d6e0d9;
+  max-width: 56ch;
+}
+
+.acciones-hero-admin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+/* KPIs ejecutivos */
+.grid-kpis-admin {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.7rem;
+}
+
+.kpi-admin {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--sombra-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.kpi-admin.destacado {
+  border-color: #c5decb;
+  background: linear-gradient(180deg, #fffdf9 0%, #eff8f1 100%);
+}
+
+.kpi-admin.alerta {
+  border-color: #ecc992;
+  background: linear-gradient(180deg, #fffdf9 0%, #fdf5e7 100%);
+}
+
+.kpi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.kpi-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: var(--texto-suave);
+}
+
+.kpi-num {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.7rem;
+  color: var(--selva);
+  line-height: 1.1;
+  margin-bottom: 0.25rem;
+}
+
+.kpi-admin.alerta .kpi-num {
+  color: var(--tierra);
+}
+
+.kpi-pie {
+  font-size: 0.76rem;
+  color: var(--texto-suave);
+}
+
+/* Layout principal 2 columnas */
+.layout-admin {
+  display: grid;
+  grid-template-columns: 1.65fr 0.95fr;
+  gap: 1.6rem;
+  align-items: start;
+}
+
+.col-principal-admin,
+.col-lateral-admin {
+  display: grid;
+  gap: 1.45rem;
+}
+
+.col-lateral-admin {
+  position: sticky;
+  top: 5.4rem;
+}
+
+.panel-admin {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  padding: 1.4rem 1.5rem;
+  box-shadow: var(--sombra-sm);
+}
+
+.panel-admin-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+}
+
+.panel-admin-header h3 {
+  font-size: 1.25rem;
+  color: var(--selva);
+}
+
+/* ================= VALIDACIÓN DE ENTREGAS QR ================= */
+.barra-escaner-folio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+  padding: 0.85rem;
+  background: var(--papel);
+  border: 1px dashed #cfc3ab;
+  border-radius: 14px;
+}
+
+.barra-escaner-folio input {
+  flex: 1 1 200px;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: var(--texto);
+}
+
+.barra-escaner-folio input:focus {
+  outline: none;
+  border-color: var(--selva);
+  box-shadow: 0 0 0 3px rgba(21, 49, 32, 0.12);
+}
+
+.filtros-puntos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.lista-pedidos-admin {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.pedido-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: #fffefb;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.pedido-row.entregado {
+  background: #f5fbf7;
+  border-color: #c5decb;
+}
+
+.pedido-info {
+  flex: 1 1 240px;
+}
+
+.pedido-top-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.22rem;
+}
+
+.folio-badge {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--selva);
+  color: #f4c878;
+  padding: 0.14rem 0.5rem;
+  border-radius: 6px;
+}
+
+.estado-entrega-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.58rem;
+  border-radius: 999px;
+  background: var(--miel-suave);
+  color: #8f5008;
+}
+
+.pedido-row.entregado .estado-entrega-badge {
+  background: var(--hoja-suave);
+  color: var(--hoja);
+}
+
+.pedido-meta {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.pedido-derecha {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.pedido-monto {
+  text-align: right;
+}
+
+.pedido-monto strong {
+  display: block;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.05rem;
+  color: var(--selva);
+}
+
+.pedido-monto span {
+  font-size: 0.72rem;
+  color: var(--hoja);
+  font-weight: 600;
+}
+
+.btn-validar {
+  background: var(--selva);
+  color: #fffdf9;
+  font-size: 0.78rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 9px;
+}
+
+.btn-validar:hover {
+  background: var(--selva-hover);
+}
+
+.btn-validado {
+  background: var(--hoja-suave);
+  color: var(--hoja);
+  border: 1px solid #c3dfc9;
+  font-size: 0.78rem;
+  padding: 0.48rem 0.82rem;
+  border-radius: 9px;
+}
+
+/* ================= TABLA DE INVENTARIO Y CADUCIDADES ================= */
+.tabla-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tabla-admin {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+}
+
+.tabla-admin th {
+  text-align: left;
+  font-size: 0.71rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--texto-suave);
+  padding: 0.65rem 0.7rem;
+  border-bottom: 1.5px solid var(--borde);
+  white-space: nowrap;
+}
+
+.tabla-admin td {
+  padding: 0.82rem 0.7rem;
+  border-bottom: 1px solid #efe8da;
+  vertical-align: middle;
+}
+
+.tabla-admin tbody tr:hover {
+  background: #faf6ee;
+}
+
+.prod-celda {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 190px;
+}
+
+.prod-mini-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #e6dfd1;
+}
+
+.prod-celda strong {
+  display: block;
+  color: var(--selva);
+  line-height: 1.25;
+}
+
+.prod-celda small {
+  color: var(--texto-suave);
+  font-size: 0.73rem;
+}
+
+.badge-estado {
+  display: inline-block;
+  font-size: 0.71rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.badge-optimo {
+  background: var(--hoja-suave);
+  color: var(--hoja);
+}
+
+.badge-alerta {
+  background: #fcebd4;
+  color: #934e0a;
+}
+
+.badge-critico {
+  background: #fadbd7;
+  color: var(--rojo-alerta);
+}
+
+.acciones-celda {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.btn-tabla {
+  padding: 0.36rem 0.68rem;
+  font-size: 0.74rem;
+  border-radius: 8px;
+}
+
+.btn-tabla-alerta {
+  background: var(--miel);
+  color: #fffdf9;
+}
+
+.btn-tabla-alerta:hover {
+  background: #ad6815;
+}
+
+/* ================= SIDEBAR FINANCIERO 80 / 20 ================= */
+.caja-finanzas-oscura {
+  background: var(--selva);
+  color: #fffdf9;
+  border-radius: 20px;
+  padding: 1.45rem;
+  box-shadow: var(--sombra-md);
+}
+
+.caja-finanzas-oscura h3 {
+  font-size: 1.2rem;
+  color: #fffdf9;
+  margin-bottom: 0.25rem;
+}
+
+.caja-finanzas-oscura .sub-fin {
+  font-size: 0.8rem;
+  color: #cdd8d0;
+  margin-bottom: 1rem;
+}
+
+.fila-finanza {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.52rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.84rem;
+}
+
+.fila-finanza:last-of-type {
+  border-bottom: none;
+}
+
+.fila-finanza strong {
+  color: #fffdf9;
+}
+
+.fila-finanza.resaltado strong {
+  color: #7ee3a6;
+  font-size: 0.96rem;
+}
+
+.fila-finanza.colectivo strong {
+  color: #f4c878;
+}
+
+/* Gastos mensuales operativos */
+.lista-gastos {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.85rem 0 1rem;
+}
+
+.gasto-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+  padding: 0.45rem 0.75rem;
+  background: var(--papel);
+  border-radius: 10px;
+}
+
+.gasto-row strong {
+  color: var(--texto);
+}
+
+.gasto-row.total-gasto {
+  background: #efe7d8;
+  color: var(--selva);
+  font-weight: 700;
+}
+
+.caja-utilidad {
+  background: var(--hoja-suave);
+  border: 1px solid #c3dfc9;
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  font-size: 0.82rem;
+  color: var(--selva);
+}
+
+.caja-utilidad strong {
+  display: block;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.25rem;
+  margin-top: 0.15rem;
+}
+
+/* Distribución por puntos en Chetumal */
+.lista-puntos-stats {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.punto-stat-item {
+  font-size: 0.82rem;
+}
+
+.punto-stat-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+
+.punto-stat-top strong {
+  color: var(--selva);
+}
+
+.barra-mini {
+  height: 8px;
+  background: #e6dfd1;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.barra-mini-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--hoja), var(--miel-brillo));
+  border-radius: 999px;
+  transition: width 0.45s ease;
+}
+
+/* ================= IMPRESIÓN HOJA DE RUTA ================= */
+@media print {
+  body {
+    background: #fff !important;
+    background-image: none !important;
+  }
+  .barra-aviso,
+  .encabezado,
+  .acciones-hero-admin,
+  .barra-escaner-folio,
+  .filtros-puntos,
+  .acciones-celda,
+  .btn-validar,
+  .btn-validado,
+  .pie-pagina,
+  .toast {
+    display: none !important;
+  }
+  .hero-admin {
+    background: #153120 !important;
+    color: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .layout-admin {
+    grid-template-columns: 1fr !important;
+  }
+  .col-lateral-admin {
+    position: static !important;
+  }
+}
+
+/* ================= ESCÁNER DE CÁMARA QR EN VIVO ================= */
+.btn-camara-qr {
+  background: var(--miel);
+  color: #fffdf9;
+  font-size: 0.84rem;
+  padding: 0.55rem 1rem;
+  white-space: nowrap;
+}
+
+.btn-camara-qr:hover {
+  background: #ad6815;
+}
+
+.btn-camara-qr.activa {
+  background: var(--rojo-alerta);
+}
+
+.visor-camara-wrap {
+  display: none;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: #102418;
+  border-radius: 16px;
+  color: #fffdf9;
+  text-align: center;
+  animation: subirSuave 0.3s ease;
+}
+
+.lector-qr-caja {
+  width: min(340px, 100%);
+  margin: 0 auto;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid var(--miel-brillo);
+  background: #000;
+}
+
+.estado-camara-texto {
+  font-size: 0.8rem;
+  color: #d7e3da;
+  margin-top: 0.7rem;
+}
+
+.resultado-escaneo-banner {
+  display: none;
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: var(--hoja-suave);
+  border: 1px solid #a9d4b5;
+  color: var(--selva);
+  font-size: 0.85rem;
+  font-weight: 600;
+  animation: subirSuave 0.3s ease;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1060px) {
+  .grid-kpis-admin {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .layout-admin {
+    grid-template-columns: 1fr;
+  }
+  .col-lateral-admin {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-admin {
+    padding: 1.4rem;
+  }
+  .grid-kpis-admin {
+    grid-template-columns: 1fr;
+  }
+  .panel-admin {
+    padding: 1.15rem;
+  }
+  .pedido-derecha {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 0.6rem;
+    border-top: 1px dashed var(--borde);
+  }
+  .pedido-monto {
+    text-align: left;
+  }
+}
+
+/* ================= SIMULADOR FINANCIERO Y GRÁFICA ================= */
+.escenarios-rapidos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.1rem;
+}
+
+.btn-escenario {
+  background: var(--papel);
+  border: 1px solid var(--borde);
+  color: var(--selva);
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-escenario:hover {
+  border-color: var(--selva);
+}
+
+.btn-escenario.activo {
+  background: var(--selva);
+  border-color: var(--selva);
+  color: #fffdf9;
+}
+
+.grid-sliders-fin {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.85rem;
+  padding: 1rem 1.1rem;
+  background: var(--papel);
+  border: 1px solid #e6ddcd;
+  border-radius: 16px;
+  margin-bottom: 1.1rem;
+}
+
+.slider-bloque label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--texto-suave);
+  margin-bottom: 0.45rem;
+}
+
+.slider-bloque label strong {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 0.98rem;
+  color: var(--selva);
+}
+
+.slider-bloque input[type="range"] {
+  width: 100%;
+  accent-color: var(--selva);
+  cursor: pointer;
+}
+
+.slider-escala {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--texto-suave);
+  margin-top: 0.15rem;
+}
+
+.grid-resultados-sim {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.7rem;
+  margin-bottom: 1rem;
+}
+
+.sim-kpi {
+  background: #fffefb;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  padding: 0.78rem 0.9rem;
+}
+
+.sim-kpi span {
+  display: block;
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texto-suave);
+  font-weight: 700;
+  margin-bottom: 0.18rem;
+}
+
+.sim-kpi strong {
+  display: block;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.12rem;
+  color: var(--selva);
+  line-height: 1.15;
+}
+
+.sim-kpi small {
+  display: block;
+  font-size: 0.71rem;
+  color: var(--texto-suave);
+  margin-top: 0.18rem;
+}
+
+.sim-kpi.positivo {
+  background: #eff8f1;
+  border-color: #bfe0c8;
+}
+
+.sim-kpi.negativo {
+  background: #fff5f4;
+  border-color: #e8bcb6;
+}
+
+.sim-kpi.negativo strong {
+  color: var(--rojo-alerta);
+}
+
+.banner-equilibrio {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  margin-bottom: 1.05rem;
+  border: 1px solid #bfe0c8;
+  background: #eff8f1;
+  color: var(--selva);
+}
+
+.banner-equilibrio.alerta {
+  border-color: #e8bcb6;
+  background: #fff5f4;
+  color: var(--rojo-alerta);
+}
+
+.tabs-grafica {
+  display: inline-flex;
+  gap: 0.35rem;
+  background: var(--papel);
+  padding: 0.25rem;
+  border-radius: 10px;
+  border: 1px solid var(--borde);
+}
+
+.tab-grafica-btn {
+  border: none;
+  background: transparent;
+  color: var(--texto-suave);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.36rem 0.75rem;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tab-grafica-btn.activo {
+  background: var(--selva);
+  color: #fffdf9;
+}
+
+.grafica-canvas-wrap {
+  position: relative;
+  height: 295px;
+  width: 100%;
+  background: #fffefb;
+  border: 1px solid #ece4d6;
+  border-radius: 16px;
+  padding: 0.9rem 0.85rem 0.6rem;
+}
+
+.resumen-anual-tira {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+
+.anual-card {
+  background: var(--papel);
+  border: 1px solid #e6ddcd;
+  border-radius: 12px;
+  padding: 0.75rem 0.95rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.anual-card span {
+  font-size: 0.76rem;
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+
+.anual-card strong {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.08rem;
+  color: var(--selva);
+}
+
+@media (max-width: 900px) {
+  .grid-sliders-fin {
+    grid-template-columns: 1fr;
+  }
+  .grid-resultados-sim {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .grid-resultados-sim,
+  .resumen-anual-tira {
+    grid-template-columns: 1fr;
+  }
+  .grafica-canvas-wrap {
+    height: 250px;
+  }
+}
