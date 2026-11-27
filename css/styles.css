@@ -2428,3 +2428,59 @@ body.trazabilidad-solo-lectura .tarjeta-etiqueta-wrap {
   margin: 0.35rem 0 0 1.1rem;
   color: var(--texto-suave);
 }
+
+/* ================= BLINDAJE RESPONSIVO MÓVIL (ADMIN / GENERAL) ================= */
+@media (max-width: 900px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  main,
+  section,
+  article,
+  aside,
+  header,
+  footer,
+  main > *,
+  section > *,
+  [class*="grid"],
+  [class*="layout"],
+  [class*="panel"],
+  [class*="tarjeta"],
+  [class*="card"] {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Evita que la tabla de inventario estire toda la pantalla en iOS */
+  table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Permite que barras de búsqueda/validación QR, filtros y encabezados bajen de línea */
+  div:has(> input[type="text"]),
+  form:has(> input[type="text"]),
+  div:has(> button + button) {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  div:has(> input[type="text"]) > input[type="text"],
+  form:has(> input[type="text"]) > input[type="text"] {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  /* Ajusta la fila de botones de cada tarjeta de pedido */
+  .encabezado-seccion,
+  .barra-aviso {
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+}

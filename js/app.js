@@ -240,7 +240,7 @@ function renderizarCatalogo() {
     return `
       <article class="tarjeta-producto" style="animation-delay: ${index * 65}ms;">
         <div class="foto-contenedor" onclick="abrirDetalleProducto('${lote.id}')">
-          <img src="${lote.imagen}" alt="${lote.nombre}" onerror="this.style.display='none'" />
+          <img src="${lote.imagen}" alt="${lote.nombre}" loading="lazy" decoding="async" onerror="this.style.display='none'" />
           <span class="badge-origen">${lote.comunidad}</span>
           ${ahorro > 0 ? `<span class="badge-ahorro">Ahorras ~$${ahorro}</span>` : ''}
           <button type="button" class="btn-vista-rapida" onclick="event.stopPropagation(); abrirDetalleProducto('${lote.id}')">
