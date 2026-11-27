@@ -2430,6 +2430,10 @@ body.trazabilidad-solo-lectura .tarjeta-etiqueta-wrap {
 }
 
 /* ================= BLINDAJE RESPONSIVO MÓVIL (ADMIN / GENERAL) ================= */
+.punto-vivo {
+  flex-shrink: 0;
+}
+
 @media (max-width: 900px) {
   html,
   body {
@@ -2454,6 +2458,30 @@ body.trazabilidad-solo-lectura .tarjeta-etiqueta-wrap {
     max-width: 100%;
   }
 
+  /* Encabezado siempre en una sola fila y misma altura en todas las vistas */
+  header :has(> .nav-principal) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+
+  header :has(> .nav-principal) > :first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  /* Contenedor de botones derechos (canasta / exportar + menú ≡) siempre lado a lado */
+  header :has(> .nav-principal) > div:has(> button):not(#menu-movil) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 0.4rem;
+  }
+
   /* Evita que la tabla de inventario estire toda la pantalla en iOS */
   table {
     display: block;
@@ -2463,24 +2491,33 @@ body.trazabilidad-solo-lectura .tarjeta-etiqueta-wrap {
     -webkit-overflow-scrolling: touch;
   }
 
-  /* Permite que barras de búsqueda/validación QR, filtros y encabezados bajen de línea */
-  div:has(> input[type="text"]),
-  form:has(> input[type="text"]),
-  div:has(> button + button) {
+  /* Salto de línea SOLO dentro de main (nunca en el header) */
+  main div:has(> input[type="text"]),
+  main form:has(> input[type="text"]),
+  main div:has(> button + button) {
     flex-wrap: wrap;
     max-width: 100%;
   }
 
-  div:has(> input[type="text"]) > input[type="text"],
-  form:has(> input[type="text"]) > input[type="text"] {
+  main div:has(> input[type="text"]) > input[type="text"],
+  main form:has(> input[type="text"]) > input[type="text"] {
     flex: 1 1 100%;
     min-width: 0;
   }
 
-  /* Ajusta la fila de botones de cada tarjeta de pedido */
   .encabezado-seccion,
   .barra-aviso {
     flex-wrap: wrap;
     gap: 0.45rem;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Compacta levemente el botón de acción junto al menú para que el subtítulo no se parta */
+  header :has(> .nav-principal) > div:has(> button):not(#menu-movil) button,
+  header :has(> .nav-principal) > div:has(> button):not(#menu-movil) a {
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+    white-space: nowrap;
   }
 }
