@@ -1,14 +1,13 @@
-const CLAVE_PAGOS_KUXAAN = 'kuxaan_pagos_spei_v1';
+const CLAVE_PAGOS_KUXAAN = 'kuxaan_pagos_spei_v2';
 
 const DATOS_CUENTA_COLECTIVO = {
     titular: 'Colectivo Utsil Koonol · Fondo Productores',
-    institucion: 'STP / Cuenta Concentradora Comunitaria',
     clabe: '646180110400269185',
     clabeFormateada: '6461 8011 0400 2691 85',
     tarjetaCorresponsal: '4152 3138 9012 4410'
 };
 
-let metodoPagoSeleccionado = 'Transferencia SPEI (0% comisión)';
+let metodoPagoSeleccionado = 'Transferencia SPEI';
 
 function obtenerRegistroPagos() {
     try {
@@ -18,45 +17,45 @@ function obtenerRegistroPagos() {
     }
 }
 
-function guardarRegistroPago(folio, metodo) {
-    if (!folio) return null;
-    const registros = obtenerRegistroPagos();
-    const prefijo = metodo.includes('SPEI') ? 'SPEI' : 'DEP';
-    const ref = `${prefijo}-${Math.floor(100000 + Math.random() * 900000)}`;
-
-    registros[folio] = {
-        folio,
-        metodo,
-        referencia: ref,
-        estatus: 'Validado · 0% comisión',
-        fecha: new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })
-    };
-
+function guardarTodosLosPagos(registros) {
     try {
         localStorage.setItem(CLAVE_PAGOS_KUXAAN, JSON.stringify(registros));
     } catch (_) {}
+}
 
+function asegurarRegistroPedido(folio) {
+    const registros = obtenerRegistroPagos();
+    if (!registros[folio]) {
+        const sufijo = Math.floor(100000000000 + Math.random() * 900000000000);
+        registros[folio] = {
+            folio,
+            metodo: metodoPagoSeleccionado,
+            claveRastreo: `202611${sufijo}`,
+            validado: false,
+            horaValidacion: null
+        };
+        guardarTodosLosPagos(registros);
+    }
     return registros[folio];
 }
 
 function copiarClabeKuxaan(boton) {
-    const texto = DATOS_CUENTA_COLECTIVO.clabe;
     if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(texto).catch(() => {});
+        navigator.clipboard.writeText(DATOS_CUENTA_COLECTIVO.clabe).catch(() => {});
     }
     if (boton) {
         const original = boton.textContent;
-        boton.textContent = '✓ CLABE copiada';
+        boton.textContent = '✓ Copiada';
         boton.style.background = '#153120';
         boton.style.color = '#ffffff';
         setTimeout(() => {
             boton.textContent = original;
             boton.style.background = '#ffffff';
             boton.style.color = '#153120';
-        }, 1800);
+        }, 1600);
     }
     if (typeof mostrarToast === 'function') {
-        mostrarToast('CLABE del Colectivo copiada (0% comisión bancaria)');
+        mostrarToast('CLABE del Colectivo copiada (0% comisión)');
     }
 }
 
@@ -66,7 +65,7 @@ function seleccionarMetodoPagoKuxaan(tipo) {
     const cajaDatos = document.getElementById('caja-datos-transferencia-kuxaan');
 
     if (tipo === 'spei') {
-        metodoPagoSeleccionado = 'Transferencia SPEI (0% comisión)';
+        metodoPagoSeleccionado = 'Transferencia SPEI';
         if (btnSpei) {
             btnSpei.style.background = '#153120';
             btnSpei.style.color = '#ffffff';
@@ -86,16 +85,16 @@ function seleccionarMetodoPagoKuxaan(tipo) {
             Copiar CLABE
           </button>
         </div>
-        <div style="font-family:monospace; font-size:0.88rem; font-weight:700; color:#153120; letter-spacing:0.03em;">
+        <div style="font-family:monospace; font-size:0.86rem; font-weight:700; color:#153120; word-break:break-all;">
           ${DATOS_CUENTA_COLECTIVO.clabeFormateada}
         </div>
-        <div style="font-size:0.73rem; color:#374151; margin-top:3px;">
+        <div style="font-size:0.72rem; color:#374151; margin-top:3px;">
           Titular: <strong>${DATOS_CUENTA_COLECTIVO.titular}</strong>
         </div>
       `;
         }
     } else {
-        metodoPagoSeleccionado = 'Depósito en corresponsal (0% comisión)';
+        metodoPagoSeleccionado = 'Depósito en corresponsal';
         if (btnDep) {
             btnDep.style.background = '#153120';
             btnDep.style.color = '#ffffff';
@@ -111,11 +110,11 @@ function seleccionarMetodoPagoKuxaan(tipo) {
         <div style="font-size:0.74rem; color:#4b5563; margin-bottom:2px;">
           Tarjeta para depósito en ventanilla / corresponsal:
         </div>
-        <div style="font-family:monospace; font-size:0.88rem; font-weight:700; color:#153120;">
+        <div style="font-family:monospace; font-size:0.86rem; font-weight:700; color:#153120;">
           ${DATOS_CUENTA_COLECTIVO.tarjetaCorresponsal}
         </div>
-        <div style="font-size:0.73rem; color:#374151; margin-top:3px;">
-          Acreditación antes del cierre: <strong>Jueves 6:00 PM</strong>
+        <div style="font-size:0.72rem; color:#374151; margin-top:3px;">
+          Validación antes del cierre: <strong>Jueves 6:00 PM</strong>
         </div>
       `;
         }
@@ -135,9 +134,9 @@ function inyectarBloquePagoEnCanasta() {
         'margin:12px 0; padding:12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px;';
 
     bloque.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
-      <span style="font-size:0.76rem; font-weight:700; color:#153120; text-transform:uppercase; letter-spacing:0.04em;">
-        Liquidación Anticipada
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+      <span style="font-size:0.75rem; font-weight:700; color:#153120; text-transform:uppercase; letter-spacing:0.04em;">
+        Pago Anticipado
       </span>
       <span style="font-size:0.7rem; font-weight:700; background:#dcfce7; color:#166534; padding:2px 8px; border-radius:999px;">
         0% comisión bancaria
@@ -146,11 +145,11 @@ function inyectarBloquePagoEnCanasta() {
 
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
       <button type="button" id="btn-metodo-spei" onclick="seleccionarMetodoPagoKuxaan('spei')"
-              style="padding:7px 6px; border-radius:8px; border:1px solid #153120; background:#153120; color:#ffffff; font-size:0.76rem; font-weight:700; cursor:pointer;">
+              style="padding:7px 6px; border-radius:8px; border:1px solid #153120; background:#153120; color:#ffffff; font-size:0.75rem; font-weight:700; cursor:pointer;">
         Transferencia SPEI
       </button>
       <button type="button" id="btn-metodo-dep" onclick="seleccionarMetodoPagoKuxaan('deposito')"
-              style="padding:7px 6px; border-radius:8px; border:1px solid #d1d5db; background:#ffffff; color:#1f2937; font-size:0.76rem; font-weight:700; cursor:pointer;">
+              style="padding:7px 6px; border-radius:8px; border:1px solid #d1d5db; background:#ffffff; color:#1f2937; font-size:0.75rem; font-weight:700; cursor:pointer;">
         Depósito / Efectivo
       </button>
     </div>
@@ -158,14 +157,91 @@ function inyectarBloquePagoEnCanasta() {
     <div id="caja-datos-transferencia-kuxaan"
          style="background:#ffffff; border:1px solid #d1fae5; border-radius:8px; padding:8px 10px;">
     </div>
-
-    <p style="margin:7px 0 0; font-size:0.72rem; color:#2d6a4f; line-height:1.35;">
-      Al confirmar se valida tu folio antes del corte del <strong>jueves 6:00 PM</strong>. El <strong>80%</strong> se liquida directo al productor en acopio y no pagas efectivo en el Punto Aliado.
-    </p>
   `;
 
     contenedorCampo.insertAdjacentElement('afterend', bloque);
     seleccionarMetodoPagoKuxaan('spei');
+}
+
+function renderizarContenidoTarjetaPago(infoPago) {
+    if (infoPago.validado) {
+        return `
+      <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:10px 12px; text-align:left;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:4px;">
+          <span style="font-size:0.78rem; font-weight:700; color:#166534;">✅ Pago Conciliado · 0% Comisión</span>
+          <span style="font-size:0.7rem; color:#15803d; font-weight:600;">${infoPago.horaValidacion || 'Confirmado'}</span>
+        </div>
+        <div style="font-size:0.74rem; color:#1f2937; line-height:1.4;">
+          <div>Método: <strong>${infoPago.metodo}</strong></div>
+          <div>Clave rastreo CEP: <span style="font-family:monospace; font-weight:700;">${infoPago.claveRastreo}</span></div>
+          <div style="margin-top:3px; color:#2d6a4f;">
+            80% asegurado al productor · QR habilitado para entrega el viernes sin cobro en tienda.
+          </div>
+        </div>
+      </div>
+    `;
+    }
+
+    return `
+    <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:10px 12px; text-align:left;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:6px;">
+        <span style="font-size:0.78rem; font-weight:700; color:#92400e;">⏳ Pendiente de validar transferencia</span>
+        <span style="font-size:0.68rem; background:#fef3c7; color:#92400e; padding:2px 6px; border-radius:6px; font-weight:700;">Corte Jue 6 PM</span>
+      </div>
+
+      <label style="display:block; font-size:0.72rem; color:#4b5563; margin-bottom:3px;">
+        Clave de rastreo SPEI / Referencia de depósito:
+      </label>
+      <input type="text" id="input-rastreo-${infoPago.folio}" value="${infoPago.claveRastreo}"
+             style="width:100%; box-sizing:border-box; padding:6px 8px; border:1px solid #d1d5db; border-radius:7px; font-family:monospace; font-size:0.78rem; margin-bottom:8px; background:#ffffff;" />
+
+      <button type="button" onclick="simularValidacionPagoKuxaan('${infoPago.folio}', this)"
+              style="width:100%; padding:8px 10px; border:none; border-radius:8px; background:#153120; color:#ffffff; font-size:0.78rem; font-weight:700; cursor:pointer;">
+        🔍 Verificar pago en cuenta (Simular CEP)
+      </button>
+    </div>
+  `;
+}
+
+function simularValidacionPagoKuxaan(folio, boton) {
+    const inputRastreo = document.getElementById(`input-rastreo-${folio}`);
+    const claveIngresada = (inputRastreo?.value || '').trim();
+
+    if (!claveIngresada || claveIngresada.length < 6) {
+        if (typeof mostrarToast === 'function') {
+            mostrarToast('Ingresa una clave de rastreo o referencia válida');
+        }
+        return;
+    }
+
+    if (boton) {
+        boton.disabled = true;
+        boton.style.opacity = '0.8';
+        boton.textContent = '⏳ Consultando transferencia SPEI / CEP...';
+    }
+
+    setTimeout(() => {
+        const registros = obtenerRegistroPagos();
+        const actual = asegurarRegistroPedido(folio);
+        actual.claveRastreo = claveIngresada;
+        actual.validado = true;
+        actual.horaValidacion = new Date().toLocaleTimeString('es-MX', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        registros[folio] = actual;
+        guardarTodosLosPagos(registros);
+
+        document.querySelectorAll(`.sello-pago-kuxaan[data-folio="${folio}"]`).forEach(caja => {
+            caja.innerHTML = renderizarContenidoTarjetaPago(actual);
+        });
+
+        enriquecerPedidosAdminConPago();
+
+        if (typeof mostrarToast === 'function') {
+            mostrarToast(`Pago del folio ${folio} conciliado con éxito`);
+        }
+    }, 1100);
 }
 
 function enriquecerComprobanteConPago() {
@@ -182,36 +258,61 @@ function enriquecerComprobanteConPago() {
         const folio = matchFolio[0];
         if (contenedor.querySelector(`.sello-pago-kuxaan[data-folio="${folio}"]`)) return;
 
-        const registros = obtenerRegistroPagos();
-        const infoPago = registros[folio] || guardarRegistroPago(folio, metodoPagoSeleccionado);
-
+        const infoPago = asegurarRegistroPedido(folio);
         const sello = document.createElement('div');
         sello.className = 'sello-pago-kuxaan';
         sello.setAttribute('data-folio', folio);
-        sello.style.cssText =
-            'margin-top:10px; padding:9px 12px; background:#f0fdf4; border:1px dashed #2d6a4f; border-radius:10px; text-align:left; font-size:0.78rem; color:#153120;';
-        sello.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; font-weight:700; color:#166534; margin-bottom:2px;">
-        <span>✓ Preventa Pagada · 0% Comisión</span>
-        <span style="font-family:monospace; font-size:0.74rem;">${infoPago.referencia}</span>
-      </div>
-      <div style="color:#374151; font-size:0.74rem;">
-        Método: <strong>${infoPago.metodo}</strong> · Entrega sin cobro en mostrador (80% asegurado al productor).
-      </div>
-    `;
+        sello.style.marginTop = '10px';
+        sello.innerHTML = renderizarContenidoTarjetaPago(infoPago);
 
-        const parrafos = contenedor.querySelectorAll('p, div');
-        const destino = parrafos[parrafos.length - 1] || contenedor;
-        destino.appendChild(sello);
+        contenedor.appendChild(sello);
+    });
+}
+
+function enriquecerPedidosAdminConPago() {
+    const filas = document.querySelectorAll('#lista-entregas-admin > div, #tabla-pedidos-admin tr, .pedido-item');
+    filas.forEach(fila => {
+        const matchFolio = (fila.textContent || '').match(/PED-\d+/);
+        if (!matchFolio) return;
+
+        const folio = matchFolio[0];
+        const infoPago = asegurarRegistroPedido(folio);
+        let badge = fila.querySelector(`.badge-spei-admin[data-folio="${folio}"]`);
+
+        if (!badge) {
+            badge = document.createElement('button');
+            badge.type = 'button';
+            badge.className = 'badge-spei-admin';
+            badge.setAttribute('data-folio', folio);
+            badge.style.cssText =
+                'margin-top:6px; display:inline-block; font-size:0.72rem; font-weight:700; padding:3px 9px; border-radius:999px; cursor:pointer;';
+            fila.appendChild(badge);
+        }
+
+        if (infoPago.validado) {
+            badge.textContent = `✓ SPEI Validado (${infoPago.claveRastreo.slice(-6)})`;
+            badge.style.background = '#dcfce7';
+            badge.style.color = '#166534';
+            badge.style.border = '1px solid #86efac';
+            badge.onclick = null;
+        } else {
+            badge.textContent = '⏳ Validar SPEI pendiente';
+            badge.style.background = '#fef3c7';
+            badge.style.color = '#92400e';
+            badge.style.border = '1px solid #fcd34d';
+            badge.onclick = () => simularValidacionPagoKuxaan(folio, badge);
+        }
     });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
     inyectarBloquePagoEnCanasta();
+    enriquecerPedidosAdminConPago();
 
     const observador = new MutationObserver(() => {
         inyectarBloquePagoEnCanasta();
         enriquecerComprobanteConPago();
+        enriquecerPedidosAdminConPago();
     });
 
     observador.observe(document.body, {
