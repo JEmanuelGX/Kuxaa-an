@@ -2554,6 +2554,7 @@ body.trazabilidad-solo-lectura .tarjeta-etiqueta-wrap {
 }
 
 /* ================= AJUSTES RESPONSIVOS MÓVIL ================= */
+/* ================= AJUSTES RESPONSIVOS MÓVIL ================= */
 @media (max-width: 768px) {
   html,
   body {
@@ -2561,34 +2562,71 @@ body.trazabilidad-solo-lectura .tarjeta-etiqueta-wrap {
     max-width: 100%;
   }
 
-  /* Evita que los botones del header tapen el nombre y subtítulo */
-  #encabezado-principal .contenedor,
-  #encabezado-principal > div {
+  #encabezado-principal {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  #encabezado-principal > div,
+  #encabezado-principal .contenedor {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
     gap: 0.5rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
 
-  #encabezado-principal a[href*="index"] {
-    min-width: 0;
-    flex: 1 1 auto;
+  /* Primer hijo (Logo + Kuxa'an + subtítulo): ocupa solo el espacio libre sin desbordarse */
+  #encabezado-principal > div > :first-child,
+  #encabezado-principal .contenedor > :first-child {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
   }
 
-  #encabezado-principal a[href*="index"] span,
-  #encabezado-principal a[href*="index"] small,
-  #encabezado-principal a[href*="index"] p {
-    display: block;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  #encabezado-principal > div > :first-child > div,
+  #encabezado-principal .contenedor > :first-child > div {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
   }
 
-  /* Oculta el botón redundante del header en móvil (ya aparece en el hero y sección QR) */
-  #encabezado-principal button[onclick*="abrirManifiestoRuta"] {
-    display: none !important;
+  #encabezado-principal > div > :first-child img,
+  #encabezado-principal .contenedor > :first-child img,
+  #encabezado-principal .logo-icono {
+    width: 36px !important;
+    height: 36px !important;
+    flex-shrink: 0 !important;
   }
 
+  #encabezado-principal > div > :first-child > div > *,
+  #encabezado-principal .contenedor > :first-child > div > * {
+    display: block !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+  }
+
+  /* Último hijo (Canasta + Menú hamburguesa): ancho fijo sin encimarse */
+  #encabezado-principal > div > :last-child,
+  #encabezado-principal .contenedor > :last-child {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.4rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Oculta botones largos en barra móvil (siguen dentro de la página y en el menú ☰) */
+  #encabezado-principal button[onclick*="abrirManifiestoRuta"],
   #btn-auth-demo-header {
-    padding: 0.38rem 0.6rem !important;
-    font-size: 0.75rem !important;
+    display: none !important;
   }
 
   /* Ajuste del mapa y globos Leaflet en móvil */
