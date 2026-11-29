@@ -26,7 +26,7 @@ const COORDS_KUXAAN = {
       nombre: 'Punto de entrega consolidado (Calle Cedro 119C)',
       corto: 'Sede Calle Cedro 119C',
       coords: [18.5112, -88.3025],
-      horario: 'Viernes · 10:00 a 18:00 h',
+      horario: 'Viernes · 11:00 a 18:00 h',
       direccion: 'Calle Cedro 119C, entre Calz. Veracruz y Fco. J. Mújica, C.P. 77019',
       esResumen: true,
       ladoEtiqueta: 'derecha'
@@ -35,7 +35,7 @@ const COORDS_KUXAAN = {
       nombre: 'Mercado Local (Chetumal)',
       corto: 'Mercado Local',
       coords: [18.5045, -88.3018],
-      horario: 'Viernes · 10:00 a 16:00 h',
+      horario: 'Viernes · 11:00 a 16:00 h',
       direccion: 'Comercio aliado · Zona Mercado Local, Chetumal',
       esResumen: false,
       ladoEtiqueta: 'izquierda'
@@ -52,7 +52,50 @@ const COORDS_KUXAAN = {
   ]
 };
 
+const CLAVE_CACHE_OSRM = 'kuxaan_osrm_rutas_v1';
 const mapasKuxaanInstancias = {};
+
+function leerCacheOsrm(claveRuta) {
+  try {
+    const raw = localStorage.getItem(CLAVE_CACHE_OSRM);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    return Array.isArray(obj[claveRuta]) ? obj[claveRuta] : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function guardarCacheOsrm(claveRuta, coordsLatLng) {
+  try {
+    const raw = localStorage.getItem(CLAVE_CACHE_OSRM);
+    const obj = raw ? JSON.parse(raw) : {};
+    obj[claveRuta] = coordsLatLng;
+    localStorage.setItem(CLAVE_CACHE_OSRM, JSON.stringify(obj));
+  } catch (_) {}
+}
+
+function pintarPolilineaRuta(mapa, coordsLatLng, capaGrupo) {
+  capaGrupo.clearLayers();
+
+  L.polyline(coordsLatLng, {
+    color: '#ffffff',
+    weight: 7,
+    opacity: 0.85,
+    lineCap: 'round',
+    lineJoin: 'round'
+  }).addTo(capaGrupo);
+
+  const lineaReal = L.polyline(coordsLatLng, {
+    color: '#1f6f43',
+    weight: 4,
+    opacity: 0.98,
+    lineCap: 'round',
+    lineJoin: 'round'
+  }).addTo(capaGrupo);
+
+  mapa.fitBounds(lineaReal.getBounds(), { padding: [46, 46] });
+}
 
 function calcularImpactoAmbientalRuta(comunidadOrigen = 'completa', numProductores = 10) {
   const kmConsolidado = comunidadOrigen === 'Álvaro Obregón' ? 98 : 114;
@@ -79,8 +122,8 @@ function calcularImpactoAmbientalRuta(comunidadOrigen = 'completa', numProductor
 function crearIconoPin(tipo, etiquetaCorta, opciones = {}) {
   const lado = opciones.lado === 'izquierda' ? 'lado-izq' : 'lado-der';
   const etiquetaResumen = opciones.esResumen
-    ? '<span class="pin-etiqueta pin-etiqueta-resumen">Chetumal (3 puntos)</span>'
-    : '';
+      ? '<span class="pin-etiqueta pin-etiqueta-resumen">Chetumal (3 puntos)</span>'
+      : '';
 
   return L.divIcon({
     className: 'pin-kuxaan-wrapper',
@@ -99,36 +142,33 @@ function crearIconoPin(tipo, etiquetaCorta, opciones = {}) {
 
 async function trazarRutaCarreteraReal(mapa, puntosParada, capaGrupo) {
   const coordsStr = puntosParada.map(p => `${p[1]},${p[0]}`).join(';');
+
+  // 1. Si ya se descargó antes, pintamos desde caché local (funciona en Modo Avión)
+  const rutaEnCache = leerCacheOsrm(coordsStr);
+  if (rutaEnCache && rutaEnCache.length > 1) {
+    pintarPolilineaRuta(mapa, rutaEnCache, capaGrupo);
+    return;
+  }
+
+  // 2. Consulta OSRM con corte rápido de 3.5s para no bloquear en zonas con poca señal
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 3500);
   const url = `https://router.project-osrm.org/route/v1/driving/${coordsStr}?overview=full&geometries=geojson`;
 
   try {
-    const resp = await fetch(url);
+    const resp = await fetch(url, { signal: controller.signal });
+    clearTimeout(timeoutId);
     if (!resp.ok) throw new Error('OSRM no disponible');
     const data = await resp.json();
 
     if (data.routes && data.routes[0] && data.routes[0].geometry) {
       const coordsLatLng = data.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]);
-      capaGrupo.clearLayers();
-
-      L.polyline(coordsLatLng, {
-        color: '#ffffff',
-        weight: 7,
-        opacity: 0.85,
-        lineCap: 'round',
-        lineJoin: 'round'
-      }).addTo(capaGrupo);
-
-      const lineaReal = L.polyline(coordsLatLng, {
-        color: '#1f6f43',
-        weight: 4,
-        opacity: 0.98,
-        lineCap: 'round',
-        lineJoin: 'round'
-      }).addTo(capaGrupo);
-
-      mapa.fitBounds(lineaReal.getBounds(), { padding: [46, 46] });
+      guardarCacheOsrm(coordsStr, coordsLatLng);
+      pintarPolilineaRuta(mapa, coordsLatLng, capaGrupo);
     }
-  } catch (_) {}
+  } catch (_) {
+    clearTimeout(timeoutId);
+  }
 }
 
 function renderizarMapaKuxaan(contenedorId, opciones = {}) {
@@ -143,8 +183,11 @@ function renderizarMapaKuxaan(contenedorId, opciones = {}) {
   if (typeof L === 'undefined') {
     contenedor.innerHTML = `
       <div class="mapa-fallback">
-        <strong>Mapa interactivo de Othón P. Blanco</strong>
-        <p>Conéctate a internet para cargar las capas geográficas de El Ingenio, Álvaro Obregón y Chetumal.</p>
+        <strong>Corredor Logístico Verificado · Othón P. Blanco (Modo sin conexión)</strong>
+        <p style="margin-top: 6px;">
+          Acopio rural: <strong>El Ingenio</strong> (56 km) y <strong>Álvaro Obregón</strong> (49 km)
+          → Entrega en <strong>Chetumal</strong> (Mercado Local, Parque Principal y Calle Cedro 119C).
+        </p>
       </div>
     `;
     return null;
@@ -155,26 +198,26 @@ function renderizarMapaKuxaan(contenedorId, opciones = {}) {
   const pedidos = Array.isArray(opciones.pedidos) ? opciones.pedidos : [];
 
   const capaMapa = L.tileLayer(
-    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-    {
-      attribution: 'Mapa &copy; Esri &mdash; OpenStreetMap',
-      maxZoom: 18
-    }
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: 'Mapa &copy; Esri &mdash; OpenStreetMap',
+        maxZoom: 18
+      }
   );
 
   const capaSatelite = L.layerGroup([
     L.tileLayer(
-      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      {
-        attribution: 'Satélite &copy; Esri',
-        maxZoom: 18
-      }
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {
+          attribution: 'Satélite &copy; Esri',
+          maxZoom: 18
+        }
     ),
     L.tileLayer(
-      'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-      {
-        maxZoom: 18
-      }
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+        {
+          maxZoom: 18
+        }
     )
   ]);
 
@@ -185,20 +228,19 @@ function renderizarMapaKuxaan(contenedorId, opciones = {}) {
   });
 
   L.control.layers(
-    { 'Mapa detallado': capaMapa, 'Vista satélite': capaSatelite },
-    null,
-    { position: 'topright' }
+      { 'Mapa detallado': capaMapa, 'Vista satélite': capaSatelite },
+      null,
+      { position: 'topright' }
   ).addTo(mapa);
 
   const grupoRuta = L.layerGroup().addTo(mapa);
   const infoOrigen = COORDS_KUXAAN.comunidades[comunidadOrigen] || COORDS_KUXAAN.comunidades['El Ingenio'];
   const coordChetumal = COORDS_KUXAAN.puntosChetumal[0].coords;
 
-  // En trazabilidad solo trazamos la ruta directa desde la comunidad del lote hasta Chetumal
   const respaldo =
-    modo === 'trazabilidad'
-      ? [infoOrigen.coords, coordChetumal]
-      : COORDS_KUXAAN.corredorRespaldo;
+      modo === 'trazabilidad'
+          ? [infoOrigen.coords, coordChetumal]
+          : COORDS_KUXAAN.corredorRespaldo;
 
   const lineaBase = L.polyline(respaldo, {
     color: '#1f6f43',
@@ -208,33 +250,33 @@ function renderizarMapaKuxaan(contenedorId, opciones = {}) {
   }).addTo(grupoRuta);
 
   const paradasCarretera =
-    modo === 'trazabilidad'
-      ? [infoOrigen.coords, coordChetumal]
-      : [
-          COORDS_KUXAAN.comunidades['El Ingenio'].coords,
-          COORDS_KUXAAN.comunidades['Álvaro Obregón'].coords,
-          coordChetumal
-        ];
+      modo === 'trazabilidad'
+          ? [infoOrigen.coords, coordChetumal]
+          : [
+            COORDS_KUXAAN.comunidades['El Ingenio'].coords,
+            COORDS_KUXAAN.comunidades['Álvaro Obregón'].coords,
+            coordChetumal
+          ];
 
   trazarRutaCarreteraReal(mapa, paradasCarretera, grupoRuta);
 
   const comunidadesAMostrar =
-    modo === 'admin' ? ['El Ingenio', 'Álvaro Obregón'] : [comunidadOrigen];
+      modo === 'admin' ? ['El Ingenio', 'Álvaro Obregón'] : [comunidadOrigen];
 
   comunidadesAMostrar.forEach(nombreCom => {
     const info = COORDS_KUXAAN.comunidades[nombreCom];
     if (!info) return;
 
     const popupHtml =
-      modo === 'trazabilidad'
-        ? `
+        modo === 'trazabilidad'
+            ? `
           <div class="popup-kuxaan">
             <span class="popup-tag">Origen verificado · ${opciones.loteId || 'Lote'}</span>
             <strong>${nombreCom}, Othón P. Blanco</strong>
             <p>${opciones.producto || 'Cosecha local'} · ${info.kmIda} km a Chetumal</p>
           </div>
         `
-        : `
+            : `
           <div class="popup-kuxaan">
             <span class="popup-tag">Acopio Rural ZAP</span>
             <strong>${nombreCom}</strong>
@@ -245,8 +287,8 @@ function renderizarMapaKuxaan(contenedorId, opciones = {}) {
     L.marker(info.coords, {
       icon: crearIconoPin('origen', nombreCom, { lado: info.ladoEtiqueta })
     })
-      .addTo(mapa)
-      .bindPopup(popupHtml);
+        .addTo(mapa)
+        .bindPopup(popupHtml);
   });
 
   COORDS_KUXAAN.puntosChetumal.forEach(punto => {
@@ -254,9 +296,9 @@ function renderizarMapaKuxaan(contenedorId, opciones = {}) {
     const totalPunto = pedidosEnPunto.reduce((acc, p) => acc + p.total, 0);
 
     const extraAdmin =
-      modo === 'admin'
-        ? `<div class="popup-metrica">${pedidosEnPunto.length} pedido(s) · $${totalPunto.toFixed(0)} MXN</div>`
-        : '';
+        modo === 'admin'
+            ? `<div class="popup-metrica">${pedidosEnPunto.length} pedido(s) · $${totalPunto.toFixed(0)} MXN</div>`
+            : '';
 
     const popupHtml = `
       <div class="popup-kuxaan">
@@ -274,8 +316,8 @@ function renderizarMapaKuxaan(contenedorId, opciones = {}) {
         lado: punto.ladoEtiqueta
       })
     })
-      .addTo(mapa)
-      .bindPopup(popupHtml);
+        .addTo(mapa)
+        .bindPopup(popupHtml);
   });
 
   function sincronizarEtiquetasPorZoom() {

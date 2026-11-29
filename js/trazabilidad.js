@@ -1,13 +1,14 @@
 let estadoTraza = obtenerEstado();
 let loteActual = null;
+let wakeLockTraza = null;
 
 function obtenerIniciales(nombre) {
-  return nombre
-    .split(' ')
-    .slice(0, 2)
-    .map(p => p[0])
-    .join('')
-    .toUpperCase();
+  return String(nombre || 'KX')
+      .split(' ')
+      .slice(0, 2)
+      .map(p => p[0])
+      .join('')
+      .toUpperCase();
 }
 
 function mostrarToast(mensaje) {
@@ -30,12 +31,37 @@ function obtenerUrlLote(loteId) {
   return `${base}?lote=${encodeURIComponent(loteId)}`;
 }
 
+function calcularDiasParaVencer(lote) {
+  if (lote && lote.fechaCaducidad && /^\d{4}-\d{2}-\d{2}$/.test(lote.fechaCaducidad)) {
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    const cad = new Date(`${lote.fechaCaducidad}T00:00:00`);
+    if (!Number.isNaN(cad.getTime())) {
+      return Math.max(0, Math.round((cad - hoy) / 86400000));
+    }
+  }
+  return typeof lote?.diasParaVencer === 'number' ? lote.diasParaVencer : 5;
+}
+
+function mantenerPantallaEncendida() {
+  try {
+    if ('wakeLock' in navigator && !wakeLockTraza) {
+      navigator.wakeLock.request('screen').then(lock => {
+        wakeLockTraza = lock;
+        lock.addEventListener('release', () => {
+          wakeLockTraza = null;
+        });
+      }).catch(() => {});
+    }
+  } catch (_) {}
+}
+
 function renderizarSelectorLotes() {
   const contenedor = document.getElementById('selector-lotes-chips');
   if (!contenedor) return;
 
   contenedor.innerHTML = estadoTraza.lotes
-    .map(lote => `
+      .map(lote => `
       <button
         type="button"
         class="chip-lote ${loteActual && lote.id === loteActual.id ? 'activo' : ''}"
@@ -44,7 +70,7 @@ function renderizarSelectorLotes() {
         ${lote.id} · ${lote.comunidad}
       </button>
     `)
-    .join('');
+      .join('');
 }
 
 function renderizarQR(contenedorId, texto, tamano) {
@@ -64,8 +90,8 @@ function renderizarQR(contenedorId, texto, tamano) {
   } else {
     el.innerHTML = `
       <div style="padding: 0.5rem; font-size: 0.72rem; color: var(--texto-suave); text-align: center;">
-        <strong>QR ${loteActual.id}</strong><br>
-        Requiere internet para generar imagen.
+        <strong>QR ${loteActual ? loteActual.id : ''}</strong><br>
+        Librería QR no disponible sin caché.
       </div>
     `;
   }
@@ -85,18 +111,25 @@ function renderizarFicha(lote) {
   const ruta = estadoTraza.rutaActiva;
   const faltante = Math.max(0, ruta.umbralMinimo - ruta.acumuladoPreventa);
   const rutaConfirmada = faltante === 0;
+  const diasRestantes = calcularDiasParaVencer(lote);
 
   const estadoFrescura = lote.descuentoAplicado
-    ? 'Oferta de rescate (-20%)'
-    : (lote.diasParaVencer <= 5 ? `Vence en ${lote.diasParaVencer} días` : 'Frescura óptima verificada');
+      ? 'Oferta de rescate (-20%) · Evita merma'
+      : (diasRestantes <= 5
+          ? `Vence en ${diasRestantes} ${diasRestantes === 1 ? 'día' : 'días'}`
+          : 'Frescura óptima verificada');
 
   const resumenEtapa = rutaConfirmada
-    ? 'Etapa 3 de 4 · Listo para salir el viernes'
-    : `Etapa 3 de 4 · En preventa (faltan $${faltante.toFixed(0)} MXN)`;
+      ? 'Etapa 3 de 4 · Listo para salir el viernes'
+      : `Etapa 3 de 4 · En preventa (faltan $${faltante.toFixed(0)} MXN)`;
 
   const textoPaso3 = rutaConfirmada
-    ? `Umbral de $${ruta.umbralMinimo.toFixed(0)} MXN superado ($${ruta.acumuladoPreventa.toFixed(0)} MXN en preventas). El lote sale este viernes hacia Chetumal.`
-    : `Reuniendo preventas de la semana ($${ruta.acumuladoPreventa.toFixed(0)} de $${ruta.umbralMinimo.toFixed(0)} MXN). Faltan $${faltante.toFixed(0)} MXN para confirmar la salida del viernes.`;
+      ? `Umbral de $${ruta.umbralMinimo.toFixed(0)} MXN superado ($${ruta.acumuladoPreventa.toFixed(0)} MXN en preventas). El lote sale este viernes hacia Chetumal.`
+      : `Reuniendo preventas de la semana ($${ruta.acumuladoPreventa.toFixed(0)} de $${ruta.umbralMinimo.toFixed(0)} MXN). Faltan $${faltante.toFixed(0)} MXN para confirmar la salida del viernes.`;
+
+  const htmlPrecioDirecto = lote.descuentoAplicado && lote.precioOriginal
+      ? `<span style="text-decoration: line-through; color: var(--texto-suave); font-weight: 500; font-size: 0.85em;">$${Number(lote.precioOriginal).toFixed(2)}</span> $${Number(lote.precio).toFixed(2)} MXN / ${lote.unidad}`
+      : `$${Number(lote.precio).toFixed(2)} MXN / ${lote.unidad}`;
 
   const pasaporte = document.getElementById('pasaporte-origen');
   if (pasaporte) {
@@ -112,7 +145,9 @@ function renderizarFicha(lote) {
             </svg>
             Origen Garantizado
           </span>
-          <span class="badge-frescura-top">${estadoFrescura}</span>
+          <span class="badge-frescura-top" style="${lote.descuentoAplicado ? 'background:#fef3c7;color:#92400e;border-color:#fde68a;' : ''}">
+            ${estadoFrescura}
+          </span>
         </div>
 
         <div class="pasaporte-hero-texto">
@@ -133,7 +168,7 @@ function renderizarFicha(lote) {
           </div>
           <div class="meta-box">
             <span>Precio directo</span>
-            <strong>$${lote.precio.toFixed(2)} MXN / ${lote.unidad}</strong>
+            <strong>${htmlPrecioDirecto}</strong>
           </div>
         </div>
 
@@ -230,7 +265,7 @@ function renderizarFicha(lote) {
                   <strong>4. Entrega en comercios aliados de Chetumal</strong>
                   <span class="timeline-tag">Pendiente</span>
                 </div>
-                <p>Recepción validada por código QR este viernes a partir de las 10:00 h en Mercado Local, Parque Principal y Calle Cedro 119C.</p>
+                <p>Recepción validada por código QR este viernes a partir de las 11:00 h en Mercado Local, Parque Principal y Calle Cedro 119C.</p>
               </div>
             </li>
           </ol>
@@ -247,23 +282,25 @@ function renderizarFicha(lote) {
       producto: lote.nombre
     });
 
-    const eco = calcularImpactoAmbientalRuta(lote.comunidad, 10);
-    const ecoCont = document.getElementById('impacto-mapa-trazabilidad');
-    if (ecoCont) {
-      ecoCont.innerHTML = `
-        <div class="impacto-pill">
-          <span>Ruta consolidada (ida y vuelta)</span>
-          <strong>${eco.kmConsolidado} km totales</strong>
-        </div>
-        <div class="impacto-pill eco">
-          <span>CO₂ evitado por ruta semanal</span>
-          <strong>−${eco.co2EvitadoSemana} kg CO₂</strong>
-        </div>
-        <div class="impacto-pill">
-          <span>Combustible ahorrado en campo</span>
-          <strong>~${eco.litrosAhorradosSemana} L ($${eco.ahorroGasolinaPesos.toLocaleString('es-MX')})</strong>
-        </div>
-      `;
+    if (typeof calcularImpactoAmbientalRuta === 'function') {
+      const eco = calcularImpactoAmbientalRuta(lote.comunidad, 10);
+      const ecoCont = document.getElementById('impacto-mapa-trazabilidad');
+      if (ecoCont) {
+        ecoCont.innerHTML = `
+          <div class="impacto-pill">
+            <span>Ruta consolidada (ida y vuelta)</span>
+            <strong>${eco.kmConsolidado} km totales</strong>
+          </div>
+          <div class="impacto-pill eco">
+            <span>CO₂ evitado por ruta semanal</span>
+            <strong>−${eco.co2EvitadoSemana} kg CO₂</strong>
+          </div>
+          <div class="impacto-pill">
+            <span>Combustible ahorrado en campo</span>
+            <strong>~${eco.litrosAhorradosSemana} L ($${eco.ahorroGasolinaPesos.toLocaleString('es-MX')})</strong>
+          </div>
+        `;
+      }
     }
   }
 
@@ -271,22 +308,31 @@ function renderizarFicha(lote) {
   const urlEl = document.getElementById('url-lote-texto');
   if (urlEl) {
     urlEl.textContent = urlLote.startsWith('file://')
-      ? `kuxaan.com/trazabilidad?lote=${lote.id} (modo local)`
-      : urlLote;
+        ? `kuxaan.com/trazabilidad?lote=${lote.id} (modo local)`
+        : urlLote;
   }
 
   renderizarQR('qr-principal', urlLote, 176);
   renderizarQR('qr-etiqueta-mini', urlLote, 80);
 
-  document.getElementById('etiqueta-codigo').textContent = lote.id;
-  document.getElementById('etiqueta-producto').textContent = lote.nombre;
-  document.getElementById('etiqueta-productor').textContent = `Productor: ${lote.productor}`;
-  document.getElementById('etiqueta-origen').textContent = `Origen: ${lote.comunidad}, O.P.B.`;
-  document.getElementById('etiqueta-fechas').textContent = `Cosecha: ${lote.fechaCosecha} · Cad: ${lote.fechaCaducidad}`;
+  const codEl = document.getElementById('etiqueta-codigo');
+  const prodEl = document.getElementById('etiqueta-producto');
+  const ptorEl = document.getElementById('etiqueta-productor');
+  const origEl = document.getElementById('etiqueta-origen');
+  const fechEl = document.getElementById('etiqueta-fechas');
+
+  if (codEl) codEl.textContent = lote.id;
+  if (prodEl) prodEl.textContent = lote.nombre;
+  if (ptorEl) ptorEl.textContent = `Productor: ${lote.productor}`;
+  if (origEl) origEl.textContent = `Origen: ${lote.comunidad}, O.P.B.`;
+  if (fechEl) fechEl.textContent = `Cosecha: ${lote.fechaCosecha} · Cad: ${lote.fechaCaducidad}`;
+
+  mantenerPantallaEncendida();
 }
 
 function seleccionarLote(loteId) {
-  const encontrado = estadoTraza.lotes.find(l => l.id.toUpperCase() === loteId.toUpperCase());
+  estadoTraza = obtenerEstado();
+  const encontrado = estadoTraza.lotes.find(l => l.id.toUpperCase() === String(loteId).trim().toUpperCase());
   if (!encontrado) {
     mostrarToast(`No existe el código "${loteId}". Prueba con LOTE-01 a LOTE-04.`);
     return;
@@ -308,8 +354,8 @@ function copiarEnlaceLote() {
   const enlace = obtenerUrlLote(loteActual.id);
   if (navigator.clipboard) {
     navigator.clipboard.writeText(enlace)
-      .then(() => mostrarToast(`Enlace del ${loteActual.id} copiado al portapapeles.`))
-      .catch(() => mostrarToast(`Código de lote activo: ${loteActual.id}`));
+        .then(() => mostrarToast(`Enlace del ${loteActual.id} copiado al portapapeles.`))
+        .catch(() => mostrarToast(`Código de lote activo: ${loteActual.id}`));
   } else {
     mostrarToast(`Código de lote activo: ${loteActual.id}`);
   }
@@ -341,22 +387,48 @@ function imprimirEtiquetaTermica() {
 document.addEventListener('DOMContentLoaded', () => {
   estadoTraza = obtenerEstado();
   const params = new URLSearchParams(window.location.search);
-  const loteParam = params.get('lote');
+  const loteParam = (params.get('lote') || '').trim().toUpperCase();
 
-  const inicial =
-    estadoTraza.lotes.find(l => l.id.toUpperCase() === (loteParam || '').toUpperCase()) ||
-    estadoTraza.lotes[0];
+  let inicial = estadoTraza.lotes[0];
+  if (loteParam) {
+    const encontrado = estadoTraza.lotes.find(l => l.id.toUpperCase() === loteParam);
+    if (encontrado) {
+      inicial = encontrado;
+    } else {
+      mostrarToast(`No se encontró ${loteParam}; mostrando ${inicial?.id || 'lote activo'}.`);
+    }
+  }
 
   if (inicial) {
     renderizarFicha(inicial);
   }
 
-  window.addEventListener('scroll', () => {
-    const scrollY = window.scrollY;
-    document.getElementById('encabezado-principal')?.classList.toggle('scrolled', scrollY > 12);
-    const docAltura = document.documentElement.scrollHeight - window.innerHeight;
-    const progreso = docAltura > 0 ? Math.min(100, (scrollY / docAltura) * 100) : 0;
-    const linea = document.getElementById('linea-scroll');
-    if (linea) linea.style.width = `${progreso}%`;
-  });
+  // Barra superior de progreso acelerada por GPU
+  const headerPrincipal = document.getElementById('encabezado-principal');
+  const lineaScroll = document.getElementById('linea-scroll');
+  if (lineaScroll) {
+    lineaScroll.style.width = '100%';
+    lineaScroll.style.transformOrigin = 'left center';
+    lineaScroll.style.transform = 'scaleX(0)';
+  }
+
+  let scrollPendiente = false;
+  window.addEventListener(
+      'scroll',
+      () => {
+        if (scrollPendiente) return;
+        scrollPendiente = true;
+        requestAnimationFrame(() => {
+          const scrollY = window.scrollY;
+          headerPrincipal?.classList.toggle('scrolled', scrollY > 12);
+          if (lineaScroll) {
+            const docAltura = document.documentElement.scrollHeight - window.innerHeight;
+            const progreso = docAltura > 0 ? Math.min(1, Math.max(0, scrollY / docAltura)) : 0;
+            lineaScroll.style.transform = `scaleX(${progreso})`;
+          }
+          scrollPendiente = false;
+        });
+      },
+      { passive: true }
+  );
 });

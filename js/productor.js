@@ -24,6 +24,18 @@ function asegurarBitacora() {
   }
 }
 
+function obtenerDiasRestantes(lote) {
+  if (lote && lote.fechaCaducidad && /^\d{4}-\d{2}-\d{2}$/.test(lote.fechaCaducidad)) {
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    const cad = new Date(`${lote.fechaCaducidad}T00:00:00`);
+    if (!Number.isNaN(cad.getTime())) {
+      return Math.max(0, Math.round((cad - hoy) / 86400000));
+    }
+  }
+  return typeof lote?.diasParaVencer === 'number' ? lote.diasParaVencer : 5;
+}
+
 function mostrarToast(mensaje) {
   const toast = document.getElementById('toast-aviso');
   if (!toast) return;
@@ -46,8 +58,8 @@ function obtenerLotesVisibles() {
 
 function generarSiguienteIdLote() {
   const numeros = estadoProd.lotes
-    .map(l => parseInt((l.id || '').replace(/\D/g, ''), 10))
-    .filter(n => !Number.isNaN(n));
+      .map(l => parseInt((l.id || '').replace(/\D/g, ''), 10))
+      .filter(n => !Number.isNaN(n));
   const maxActual = numeros.length > 0 ? Math.max(...numeros) : 0;
   return `LOTE-${String(maxActual + 1).padStart(2, '0')}`;
 }
@@ -70,14 +82,14 @@ function renderizarConectividadCampo() {
 
   if (heroPill) {
     heroPill.innerHTML = offline
-      ? '<span class="punto-vivo" style="background: #f08074;"></span> Zona sin señal celular · Guardado local en parcela'
-      : '<span class="punto-vivo"></span> Enlace Starlink portátil · Sincronización en parcela activa';
+        ? '<span class="punto-vivo" style="background: #f08074;"></span> Zona sin señal celular · Guardado local en parcela'
+        : '<span class="punto-vivo"></span> Enlace Starlink portátil · Sincronización en parcela activa';
   }
 
   if (textoRed) {
     textoRed.textContent = offline
-      ? 'Sin cobertura celular · Modo parcela offline'
-      : 'En línea · Starlink activo (148 Mbps)';
+        ? 'Sin cobertura celular · Modo parcela offline'
+        : 'En línea · Starlink activo (148 Mbps)';
   }
 
   if (contadorCola) {
@@ -109,7 +121,7 @@ function renderizarConectividadCampo() {
   if (wrapCola && listaCola) {
     wrapCola.classList.toggle('visible', pendientes > 0);
     listaCola.innerHTML = estadoProd.colaOffline
-      .map(item => `
+        .map(item => `
         <div class="item-cola-offline">
           <div>
             <strong>${item.nombre}</strong> · ${item.stock} ${item.unidad} ($${item.precio} MXN)
@@ -120,7 +132,7 @@ function renderizarConectividadCampo() {
           <span class="tag-cola-pendiente">En cola local</span>
         </div>
       `)
-      .join('');
+        .join('');
   }
 }
 
@@ -242,9 +254,9 @@ function conectarStarlinkYSincronizar() {
     estadoProd.actividadCampo.unshift({
       tipo: 'sync',
       texto:
-        cantidad > 0
-          ? `Starlink sincronizó ${cantidad} lote(s) nuevo(s) (${idsCreados.join(', ')}) con tienda y QR.`
-          : 'Enlace Starlink reconectado y verificado en parcela (148 Mbps).',
+          cantidad > 0
+              ? `Starlink sincronizó ${cantidad} lote(s) nuevo(s) (${idsCreados.join(', ')}) con tienda y QR.`
+              : 'Enlace Starlink reconectado y verificado en parcela (148 Mbps).',
       fecha: 'Ahora · Starlink portátil'
     });
 
@@ -256,9 +268,9 @@ function conectarStarlinkYSincronizar() {
     poblarSelectorProductores();
     renderizarTodoProductor();
     mostrarToast(
-      cantidad > 0
-        ? `✓ Starlink sincronizó ${cantidad} cosecha(s) (${idsCreados.join(', ')}). Ya aparecen en Tienda y QR.`
-        : '✓ Enlace Starlink restablecido en parcela.'
+        cantidad > 0
+            ? `✓ Starlink sincronizó ${cantidad} cosecha(s) (${idsCreados.join(', ')}). Ya aparecen en Tienda y QR.`
+            : '✓ Enlace Starlink restablecido en parcela.'
     );
   }, 1850);
 }
@@ -281,8 +293,8 @@ function cambiarProductor(valor) {
   const saludo = document.getElementById('saludo-productor');
   if (saludo) {
     saludo.textContent = valor === 'todos'
-      ? 'Panel de Productores Rurales'
-      : `¡Hola, ${valor.split(' ')[0]}!`;
+        ? 'Panel de Productores Rurales'
+        : `¡Hola, ${valor.split(' ')[0]}!`;
   }
   renderizarTodoProductor();
 }
@@ -291,7 +303,7 @@ function cambiarProductor(valor) {
 function renderizarKpis() {
   const lotes = obtenerLotesVisibles();
   const totalUnidades = lotes.reduce((acc, l) => acc + l.stock, 0);
-  const enAlerta = lotes.filter(l => l.diasParaVencer <= 10 && l.stock > 0).length;
+  const enAlerta = lotes.filter(l => obtenerDiasRestantes(l) <= 10 && l.stock > 0).length;
   const valorInventario = lotes.reduce((acc, l) => acc + l.stock * l.precio, 0);
   const ingresoDirectoRuta = estadoProd.rutaActiva.acumuladoPreventa * 0.8;
 
@@ -309,8 +321,8 @@ function renderizarAlertas() {
   if (!contenedor) return;
 
   const alertas = obtenerLotesVisibles()
-    .filter(l => l.diasParaVencer <= 10 && l.stock > 0)
-    .sort((a, b) => a.diasParaVencer - b.diasParaVencer);
+      .filter(l => obtenerDiasRestantes(l) <= 10 && l.stock > 0)
+      .sort((a, b) => obtenerDiasRestantes(a) - obtenerDiasRestantes(b));
 
   if (badge) {
     badge.textContent = `${alertas.length} ${alertas.length === 1 ? 'alerta activa' : 'alertas activas'}`;
@@ -327,7 +339,8 @@ function renderizarAlertas() {
   }
 
   contenedor.innerHTML = alertas.map(lote => {
-    const esCritica = lote.diasParaVencer <= 5;
+    const dias = obtenerDiasRestantes(lote);
+    const esCritica = dias <= 5;
     const precioConDescuento = Math.round((lote.precioOriginal || lote.precio) * 0.8);
 
     return `
@@ -335,22 +348,23 @@ function renderizarAlertas() {
         <div class="alerta-info">
           <div class="alerta-titulo-fila">
             <strong>${lote.nombre} (${lote.id})</strong>
-            <span class="tag-dias">Vence en ${lote.diasParaVencer} ${lote.diasParaVencer === 1 ? 'día' : 'días'}</span>
-            ${lote.descuentoAplicado ? '<span class="tag-rescatado">✓ Descuento -20% activo</span>' : ''}
+            <span class="tag-dias">Vence en ${dias} ${dias === 1 ? 'día' : 'días'}</span>
+            ${lote.descuentoAplicado ? '<span class="tag-rescatado">✓ Descuento -20% activo en Tienda</span>' : ''}
           </div>
           <p>
             ${lote.comunidad} · Existencia: <strong>${lote.stock} ${lote.unidad}(s)</strong> ·
             Caducidad: ${lote.fechaCaducidad} ·
             ${lote.descuentoAplicado
-              ? `Precio actual de rescate: <strong>$${lote.precio}.00 MXN</strong> (antes $${lote.precioOriginal}.00)`
-              : `Sugerencia: bajar a <strong>$${precioConDescuento}.00 MXN (-20%)</strong> para desplazar antes del viernes.`}
+        ? `Precio actual de rescate: <strong>$${lote.precio}.00 MXN</strong> (antes $${lote.precioOriginal}.00)`
+        : `Sugerencia: bajar a <strong>$${precioConDescuento}.00 MXN (-20%)</strong> para desplazar antes del viernes.`}
           </p>
         </div>
 
         <div class="alerta-acciones">
           ${lote.descuentoAplicado
-            ? `<button type="button" class="btn btn-revertir" onclick="alternarDescuento('${lote.id}')">Restaurar precio</button>`
-            : `<button type="button" class="btn btn-descuento" onclick="alternarDescuento('${lote.id}')">Aplicar -20% rescate</button>`}
+        ? `<button type="button" class="btn btn-revertir" onclick="alternarDescuento('${lote.id}')">Restaurar precio</button>`
+        : `<button type="button" class="btn btn-descuento" onclick="alternarDescuento('${lote.id}')">Aplicar -20% rescate</button>`}
+          <a href="trazabilidad.html?lote=${encodeURIComponent(lote.id)}" class="btn btn-qr btn-mini">Ver etiqueta</a>
           <button type="button" class="btn btn-merma" onclick="abrirModalMerma('${lote.id}')">Reportar merma</button>
         </div>
       </article>
@@ -373,7 +387,7 @@ function alternarDescuento(loteId) {
       texto: `Descuento -20% activado en ${lote.id} (${lote.nombre}) → $${lote.precio} MXN.`,
       fecha: 'Hace un momento · Tienda actualizada'
     });
-    mostrarToast(`Descuento -20% aplicado a ${lote.id}. Ya se refleja en la tienda.`);
+    mostrarToast(`Descuento -20% aplicado a ${lote.id}. Ya se refleja en la tienda y trazabilidad.`);
   } else {
     lote.precio = lote.precioOriginal || lote.precio;
     lote.descuentoAplicado = false;
@@ -410,8 +424,8 @@ function renderizarInventario() {
         <div class="inv-precio-linea">
           <strong>$${lote.precio.toFixed(2)} MXN / ${lote.unidad}</strong>
           ${lote.descuentoAplicado
-            ? `<span class="tag-rescatado">Rescate -20% (antes $${lote.precioOriginal})</span>`
-            : `<span style="font-size: 0.76rem; color: var(--hoja);">80% productor: $${(lote.precio * 0.8).toFixed(0)} MXN</span>`}
+      ? `<span class="tag-rescatado">Rescate -20% (antes $${lote.precioOriginal})</span>`
+      : `<span style="font-size: 0.76rem; color: var(--hoja);">80% productor: $${(lote.precio * 0.8).toFixed(0)} MXN</span>`}
         </div>
       </div>
 
@@ -423,7 +437,9 @@ function renderizarInventario() {
         </div>
 
         <div class="inv-links">
-          <a href="trazabilidad.html?lote=${lote.id}" class="btn btn-qr btn-mini">Etiqueta QR</a>
+          <a href="trazabilidad.html?lote=${encodeURIComponent(lote.id)}" class="btn btn-qr btn-mini">
+            Ver etiqueta y trazabilidad
+          </a>
         </div>
       </div>
     </article>
@@ -477,8 +493,8 @@ function renderizarRutaProductor() {
     </div>
     <p class="ruta-nota">
       ${confirmada
-        ? '¡Umbral cubierto! Los productores viajan con venta asegurada y cero pérdidas de flete.'
-        : `Faltan <strong>$${faltante.toFixed(2)} MXN</strong> en preventas antes del jueves a las 20:00 h para activar el viaje.`}
+      ? '¡Umbral cubierto! Los productores viajan con venta asegurada y cero pérdidas de flete.'
+      : `Faltan <strong>$${faltante.toFixed(2)} MXN</strong> en preventas antes del jueves a las 18:00 h para activar el viaje.`}
     </p>
   `;
 }
@@ -511,8 +527,8 @@ function abrirModalCosecha() {
   if (avisoOffline) avisoOffline.style.display = estadoProd.modoOffline ? 'block' : 'none';
   if (btnSubmit) {
     btnSubmit.textContent = estadoProd.modoOffline
-      ? 'Guardar en cola local (sin señal)'
-      : 'Publicar cosecha y generar código QR';
+        ? 'Guardar en cola local (sin señal)'
+        : 'Publicar cosecha y generar código QR';
   }
 
   document.getElementById('modal-cosecha')?.classList.add('abierto');
@@ -617,8 +633,8 @@ function confirmarMerma(event) {
   if (!loteMermaSeleccionado) return;
 
   const cantidad = Math.min(
-    loteMermaSeleccionado.stock,
-    Math.max(1, parseInt(document.getElementById('merma-cantidad').value, 10) || 1)
+      loteMermaSeleccionado.stock,
+      Math.max(1, parseInt(document.getElementById('merma-cantidad').value, 10) || 1)
   );
   const motivo = document.getElementById('merma-motivo').value;
 
@@ -667,14 +683,34 @@ document.addEventListener('DOMContentLoaded', () => {
   poblarSelectorProductores();
   renderizarTodoProductor();
 
-  window.addEventListener('scroll', () => {
-    const scrollY = window.scrollY;
-    document.getElementById('encabezado-principal')?.classList.toggle('scrolled', scrollY > 12);
-    const docAltura = document.documentElement.scrollHeight - window.innerHeight;
-    const progreso = docAltura > 0 ? Math.min(100, (scrollY / docAltura) * 100) : 0;
-    const linea = document.getElementById('linea-scroll');
-    if (linea) linea.style.width = `${progreso}%`;
-  });
+  // Barra de scroll acelerada por GPU
+  const headerPrincipal = document.getElementById('encabezado-principal');
+  const lineaScroll = document.getElementById('linea-scroll');
+  if (lineaScroll) {
+    lineaScroll.style.width = '100%';
+    lineaScroll.style.transformOrigin = 'left center';
+    lineaScroll.style.transform = 'scaleX(0)';
+  }
+
+  let scrollPendiente = false;
+  window.addEventListener(
+      'scroll',
+      () => {
+        if (scrollPendiente) return;
+        scrollPendiente = true;
+        requestAnimationFrame(() => {
+          const scrollY = window.scrollY;
+          headerPrincipal?.classList.toggle('scrolled', scrollY > 12);
+          if (lineaScroll) {
+            const docAltura = document.documentElement.scrollHeight - window.innerHeight;
+            const progreso = docAltura > 0 ? Math.min(1, Math.max(0, scrollY / docAltura)) : 0;
+            lineaScroll.style.transform = `scaleX(${progreso})`;
+          }
+          scrollPendiente = false;
+        });
+      },
+      { passive: true }
+  );
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') cerrarModalesProd();

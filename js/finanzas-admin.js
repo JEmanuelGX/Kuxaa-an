@@ -24,7 +24,6 @@ const NOTAS_ESTACIONALES = [
   'Cierre de año: mayor venta de miel y canastas de temporada'
 ];
 
-// Pesos realistas normalizados (suman exacto 10.0 en Año 1 y 12.0 en Año 2)
 const PESOS_ANO1 = [0, 0, 0.62, 0.78, 0.92, 1.02, 1.08, 0.96, 0.94, 1.12, 1.22, 1.34];
 const PESOS_ANO2 = [0.86, 0.91, 1.02, 1.08, 1.06, 0.98, 1.01, 0.90, 0.88, 1.00, 1.10, 1.20];
 
@@ -65,7 +64,6 @@ function leerParametrosSimulador() {
   const ventaPorProductorMes = ticket * rutas;
   const productoresEquilibrio = Math.ceil(puntoEquilibrioVentas / Math.max(1, ventaPorProductorMes));
 
-  // Totales fieles al plan comercial ($254,000 Año 1 y $435,000 Año 2 con la meta base)
   const totalAno1 = Math.round(ventasMensuales * 10);
   const totalAno2 = Math.round(ventasMensuales * (435000 / 25400));
 
@@ -115,21 +113,59 @@ function cambiarVistaGrafica(vista, boton) {
   actualizarSimuladorFinanciero();
 }
 
+function renderizarFallbackGraficaOffline(wrap, datos) {
+  let cajaFallback = document.getElementById('grafica-offline-fallback');
+  if (!cajaFallback) {
+    cajaFallback = document.createElement('div');
+    cajaFallback.id = 'grafica-offline-fallback';
+    cajaFallback.style.cssText =
+        'padding: 1rem; background: var(--papel); border: 1px solid var(--borde); border-radius: 14px; display: grid; gap: 0.75rem;';
+    wrap.appendChild(cajaFallback);
+  }
+
+  const maxAnual = Math.max(datos.totalAno1, datos.totalAno2, 1);
+  const pct1 = Math.round((datos.totalAno1 / maxAnual) * 100);
+  const pct2 = Math.round((datos.totalAno2 / maxAnual) * 100);
+
+  cajaFallback.innerHTML = `
+    <div style="font-size: 0.78rem; font-weight: 700; color: var(--selva);">
+      Resumen gráfico en modo sin conexión
+    </div>
+    <div>
+      <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:4px;">
+        <span>Año 1 (10 meses operativos)</span>
+        <strong>${formatoMXN(datos.totalAno1)} MXN</strong>
+      </div>
+      <div style="height:10px; background:#e2dac9; border-radius:999px; overflow:hidden;">
+        <div style="width:${pct1}%; height:100%; background:#1f5b37;"></div>
+      </div>
+    </div>
+    <div>
+      <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:4px;">
+        <span>Año 2 (Consolidación comercial)</span>
+        <strong>${formatoMXN(datos.totalAno2)} MXN</strong>
+      </div>
+      <div style="height:10px; background:#e2dac9; border-radius:999px; overflow:hidden;">
+        <div style="width:${pct2}%; height:100%; background:#d98a23;"></div>
+      </div>
+    </div>
+  `;
+}
+
 function renderizarGraficaFinanciera(datos) {
   const canvas = document.getElementById('grafica-proyeccion-kuxaan');
   if (!canvas) return;
 
   if (typeof Chart === 'undefined') {
-    const wrap = canvas.parentElement;
-    if (wrap) {
-      wrap.innerHTML = `
-        <div style="height: 100%; display: grid; place-content: center; text-align: center; color: var(--texto-suave); font-size: 0.84rem;">
-          Conéctate a internet para visualizar la gráfica interactiva (Chart.js).
-        </div>
-      `;
+    canvas.style.display = 'none';
+    if (canvas.parentElement) {
+      renderizarFallbackGraficaOffline(canvas.parentElement, datos);
     }
     return;
   }
+
+  canvas.style.display = 'block';
+  document.getElementById('grafica-offline-fallback')?.remove();
 
   if (graficaFinancieraInstancia) {
     graficaFinancieraInstancia.destroy();
@@ -221,8 +257,8 @@ function renderizarGraficaFinanciera(datos) {
               afterBody: items => {
                 const idx = items[0]?.dataIndex;
                 return idx !== undefined && NOTAS_ESTACIONALES[idx]
-                  ? `\n• ${NOTAS_ESTACIONALES[idx]}`
-                  : '';
+                    ? `\n• ${NOTAS_ESTACIONALES[idx]}`
+                    : '';
               }
             }
           }
@@ -352,8 +388,8 @@ function actualizarSimuladorFinanciero() {
   if (valNeto) valNeto.textContent = `${d.fondoNeto >= 0 ? '' : '−'}${formatoMXN(Math.abs(d.fondoNeto))}`;
   if (subNeto) {
     subNeto.textContent = autosostenible
-      ? `~${formatoMXN(d.fondoNeto / 5)} por integrante/mes`
-      : 'Déficit mensual operativo';
+        ? `~${formatoMXN(d.fondoNeto / 5)} por integrante/mes`
+        : 'Déficit mensual operativo';
   }
   if (cardNeto) {
     cardNeto.classList.toggle('positivo', autosostenible);
@@ -364,9 +400,9 @@ function actualizarSimuladorFinanciero() {
   if (bannerEq) {
     bannerEq.classList.toggle('alerta', !autosostenible);
     bannerEq.innerHTML = autosostenible
-      ? `<span><strong>✓ Operación autosostenible:</strong> se cubren Starlink, gasolina y papelería (${formatoMXN(d.gastosTotales)}/mes) con margen libre.</span>
+        ? `<span><strong>✓ Operación autosostenible:</strong> se cubren Starlink, gasolina y papelería (${formatoMXN(d.gastosTotales)}/mes) con margen libre.</span>
          <strong>Punto de equilibrio: ${formatoMXN(d.puntoEquilibrioVentas)}/mes (${d.productoresEquilibrio} prod.)</strong>`
-      : `<span><strong>⚠ Por debajo del equilibrio:</strong> faltan ${formatoMXN(d.puntoEquilibrioVentas - d.ventasMensuales)} en ventas al mes para cubrir gastos operativos.</span>
+        : `<span><strong>⚠ Por debajo del equilibrio:</strong> faltan ${formatoMXN(d.puntoEquilibrioVentas - d.ventasMensuales)} en ventas al mes para cubrir gastos operativos.</span>
          <strong>Mínimo requerido: ${d.productoresEquilibrio} productores</strong>`;
   }
 

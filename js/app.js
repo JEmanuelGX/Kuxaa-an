@@ -1,5 +1,19 @@
 const CLAVE_CARRITO = 'kuxaan_carrito_v1';
 const CLAVE_MIS_FOLIOS = 'kuxaan_mis_folios_v1';
+let wakeLockRecibo = null;
+
+function activarWakeLockRecibo() {
+  try {
+    if ('wakeLock' in navigator && !wakeLockRecibo) {
+      navigator.wakeLock.request('screen').then(lock => {
+        wakeLockRecibo = lock;
+        lock.addEventListener('release', () => {
+          wakeLockRecibo = null;
+        });
+      }).catch(() => {});
+    }
+  } catch (_) {}
+}
 
 function obtenerMisFolios() {
   try {
@@ -31,19 +45,19 @@ function cargarCarrito() {
 
     // Sincroniza stock y precio actual del lote (por si se agotó o se aplicó -20%)
     return guardado
-      .map(item => {
-        const lote = estado.lotes.find(l => l.id === item.id);
-        if (!lote || lote.stock <= 0) return null;
-        return {
-          id: lote.id,
-          nombre: lote.nombre,
-          precio: lote.precio,
-          precioReferencia: lote.precioReferencia || lote.precio,
-          imagen: lote.imagen,
-          cantidad: Math.min(Math.max(1, parseInt(item.cantidad, 10) || 1), lote.stock)
-        };
-      })
-      .filter(Boolean);
+        .map(item => {
+          const lote = estado.lotes.find(l => l.id === item.id);
+          if (!lote || lote.stock <= 0) return null;
+          return {
+            id: lote.id,
+            nombre: lote.nombre,
+            precio: lote.precio,
+            precioReferencia: lote.precioOriginal || lote.precioReferencia || lote.precio,
+            imagen: lote.imagen,
+            cantidad: Math.min(Math.max(1, parseInt(item.cantidad, 10) || 1), lote.stock)
+          };
+        })
+        .filter(Boolean);
   } catch (_) {
     return [];
   }
@@ -55,12 +69,12 @@ let filtroActual = 'todos';
 
 /* ================= UI Y UTILIDADES ================= */
 function obtenerIniciales(nombre) {
-  return nombre
-    .split(' ')
-    .slice(0, 2)
-    .map(p => p[0])
-    .join('')
-    .toUpperCase();
+  return String(nombre || 'KX')
+      .split(' ')
+      .slice(0, 2)
+      .map(p => p[0])
+      .join('')
+      .toUpperCase();
 }
 
 function mostrarToast(mensaje) {
@@ -96,6 +110,7 @@ function cerrarModales() {
   document.getElementById('modal-recibo')?.classList.remove('abierto');
   document.getElementById('modal-rastreo')?.classList.remove('abierto');
 }
+
 function cerrarTodo() {
   cerrarCanasta();
   cerrarModales();
@@ -118,7 +133,7 @@ function actualizarCuentaRegresiva() {
   let tiempoEl = document.getElementById('contador-cierre-tiempo');
   if (!tiempoEl) {
     el.innerHTML =
-      '<span class="punto-vivo" style="display: inline-block; width: 7px; height: 7px; margin-right: 6px; vertical-align: middle;"></span>Cierre de preventa: <strong id="contador-cierre-tiempo" style="font-variant-numeric: tabular-nums;"></strong>';
+        '<span class="punto-vivo" style="display: inline-block; width: 7px; height: 7px; margin-right: 6px; vertical-align: middle;"></span>Cierre de preventa: <strong id="contador-cierre-tiempo" style="font-variant-numeric: tabular-nums;"></strong>';
     tiempoEl = document.getElementById('contador-cierre-tiempo');
   }
 
@@ -126,7 +141,7 @@ function actualizarCuentaRegresiva() {
   const cierre = new Date(ahora);
   const diasHastaJueves = (4 - ahora.getDay() + 7) % 7;
   cierre.setDate(ahora.getDate() + diasHastaJueves);
-  cierre.setHours(20, 0, 0, 0);
+  cierre.setHours(18, 0, 0, 0);
   if (cierre <= ahora) cierre.setDate(cierre.getDate() + 7);
 
   const diffMs = Math.max(0, cierre - ahora);
@@ -179,8 +194,8 @@ function renderizarRuta() {
       </div>
       <p class="ruta-nota">
         ${confirmada
-          ? 'Viaje costeable confirmado desde El Ingenio y Álvaro Obregón. Aún puedes sumar tu canasta para este viernes.'
-          : `Faltan <strong>$${faltante.toFixed(2)} MXN</strong> en preventas para asegurar el viaje sin riesgo para los productores.`}
+        ? 'Viaje costeable confirmado desde El Ingenio y Álvaro Obregón. Aún puedes sumar tu canasta para este viernes.'
+        : `Faltan <strong>$${faltante.toFixed(2)} MXN</strong> en preventas para asegurar el viaje sin riesgo para los productores.`}
       </p>
     `;
   }
@@ -188,8 +203,8 @@ function renderizarRuta() {
   const avisoCanasta = document.getElementById('aviso-canasta-ruta');
   if (avisoCanasta) {
     avisoCanasta.textContent = confirmada
-      ? '✓ Ruta del viernes confirmada · Tu pedido sale garantizado.'
-      : `Faltan $${faltante.toFixed(2)} MXN para confirmar la salida de este viernes.`;
+        ? '✓ Ruta del viernes confirmada · Tu pedido sale garantizado.'
+        : `Faltan $${faltante.toFixed(2)} MXN para confirmar la salida de este viernes.`;
   }
 }
 
@@ -211,9 +226,9 @@ function renderizarCatalogo() {
 
   let lista = estado.lotes.filter(lote => {
     const pasaCategoria =
-      filtroActual === 'todos' ||
-      lote.categoria === filtroActual ||
-      lote.comunidad === filtroActual;
+        filtroActual === 'todos' ||
+        lote.categoria === filtroActual ||
+        lote.comunidad === filtroActual;
 
     const textoBuscable = `${lote.nombre} ${lote.productor} ${lote.comunidad} ${lote.id}`.toLowerCase();
     const pasaBusqueda = !termino || textoBuscable.includes(termino);
@@ -240,15 +255,26 @@ function renderizarCatalogo() {
   }
 
   contenedor.innerHTML = lista.map((lote, index) => {
-    const ahorro = lote.precioReferencia ? Math.max(0, lote.precioReferencia - lote.precio) : 0;
+    const enRescate = Boolean(lote.descuentoAplicado);
+    const precioAnterior = enRescate ? (lote.precioOriginal || lote.precioReferencia) : lote.precioReferencia;
+    const ahorro = precioAnterior ? Math.max(0, precioAnterior - lote.precio) : 0;
     const pagoProductor = (lote.precio * 0.8).toFixed(0);
+    const delayMs = Math.min(index, 6) * 45;
+
+    const badgeSuperiorDerecha = enRescate
+        ? `<span class="badge-ahorro" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;">Rescate -20% · Evita merma</span>`
+        : (ahorro > 0 ? `<span class="badge-ahorro">Ahorras ~$${ahorro}</span>` : '');
+
+    const textoPrecioTachado = enRescate && lote.precioOriginal
+        ? `<span class="precio-tachado">Antes $${Number(lote.precioOriginal).toFixed(2)}</span>`
+        : (lote.precioReferencia ? `<span class="precio-tachado">Prom. ciudad $${lote.precioReferencia}.00</span>` : '');
 
     return `
-      <article class="tarjeta-producto" style="animation-delay: ${index * 65}ms;">
+      <article class="tarjeta-producto" style="animation-delay: ${delayMs}ms;">
         <div class="foto-contenedor" onclick="abrirDetalleProducto('${lote.id}')">
           <img src="${lote.imagen}" alt="${lote.nombre}" loading="lazy" decoding="async" onerror="this.style.display='none'" />
           <span class="badge-origen">${lote.comunidad}</span>
-          ${ahorro > 0 ? `<span class="badge-ahorro">Ahorras ~$${ahorro}</span>` : ''}
+          ${badgeSuperiorDerecha}
           <button type="button" class="btn-vista-rapida" onclick="event.stopPropagation(); abrirDetalleProducto('${lote.id}')">
             Ver origen
           </button>
@@ -271,8 +297,8 @@ function renderizarCatalogo() {
           <div class="tarjeta-pie">
             <div class="precio-bloque">
               <div>
-                ${lote.precioReferencia ? `<span class="precio-tachado">Prom. ciudad $${lote.precioReferencia}.00</span>` : ''}
-                <span class="precio-valor">$${lote.precio.toFixed(2)}</span>
+                ${textoPrecioTachado}
+                <span class="precio-valor" style="${enRescate ? 'color:#b45309;' : ''}">$${lote.precio.toFixed(2)}</span>
                 <span class="precio-unidad">MXN / ${lote.unidad}</span>
               </div>
               <span class="stock-pill">${lote.stock} disp.</span>
@@ -292,12 +318,12 @@ function renderizarCatalogo() {
               >
                 ${lote.stock > 0 ? '+ Agregar' : 'Agotado'}
               </button>
-              <a class="btn btn-qr" href="trazabilidad.html?lote=${lote.id}" title="Abrir ficha QR completa">
+              <a class="btn btn-qr" href="trazabilidad.html?lote=${encodeURIComponent(lote.id)}" title="Ver etiqueta y trazabilidad">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
                   <rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zm4 4h3v3h-3zm-4 3h2"/>
                 </svg>
-                QR
+                Trazabilidad
               </a>
             </div>
           </div>
@@ -314,14 +340,23 @@ function abrirDetalleProducto(loteId) {
   const contenido = document.getElementById('modal-producto-contenido');
   if (!lote || !modal || !contenido) return;
 
+  const enRescate = Boolean(lote.descuentoAplicado);
   const ahorro = lote.precioReferencia ? Math.max(0, lote.precioReferencia - lote.precio) : 0;
+
+  const badgeModal = enRescate
+      ? `<span class="badge-ahorro" style="top: auto; bottom: 1rem; left: 1rem; right: auto; background:#fef3c7; color:#92400e; border:1px solid #fde68a;">Rescate -20% · Evita merma</span>`
+      : (ahorro > 0 ? `<span class="badge-ahorro" style="top: auto; bottom: 1rem; left: 1rem; right: auto;">Directo del campo · Ahorras ~$${ahorro}</span>` : '');
+
+  const precioTachadoModal = enRescate && lote.precioOriginal
+      ? `<span class="precio-tachado">Antes $${Number(lote.precioOriginal).toFixed(2)}</span>`
+      : (lote.precioReferencia ? `<span class="precio-tachado">Prom. ciudad $${lote.precioReferencia}.00</span>` : '');
 
   contenido.innerHTML = `
     <div class="modal-split">
       <div class="modal-media">
         <img src="${lote.imagen}" alt="${lote.nombre}" class="modal-foto-split" />
         <span class="badge-origen" style="top: 1rem; left: 1rem;">${lote.comunidad}, ${lote.municipio}</span>
-        ${ahorro > 0 ? `<span class="badge-ahorro" style="top: auto; bottom: 1rem; left: 1rem; right: auto;">Directo del campo · Ahorras ~$${ahorro}</span>` : ''}
+        ${badgeModal}
       </div>
 
       <div class="modal-cuerpo">
@@ -344,15 +379,15 @@ function abrirDetalleProducto(loteId) {
         <div>
           <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.9rem;">
             <div>
-              ${lote.precioReferencia ? `<span class="precio-tachado">Prom. ciudad $${lote.precioReferencia}.00</span>` : ''}
-              <span class="precio-valor">$${lote.precio.toFixed(2)}</span>
+              ${precioTachadoModal}
+              <span class="precio-valor" style="${enRescate ? 'color:#b45309;' : ''}">$${lote.precio.toFixed(2)}</span>
               <span class="precio-unidad">MXN / ${lote.unidad}</span>
             </div>
             <span style="font-size: 0.76rem; color: var(--hoja); font-weight: 700;">80% directo al productor</span>
           </div>
 
           <div style="display: flex; gap: 0.55rem;">
-            <a href="trazabilidad.html?lote=${lote.id}" class="btn btn-qr">Ver ficha QR</a>
+            <a href="trazabilidad.html?lote=${encodeURIComponent(lote.id)}" class="btn btn-qr">Ver etiqueta y trazabilidad</a>
             <button type="button" class="btn btn-primario" style="flex: 1;" onclick="agregarAlCarrito('${lote.id}'); cerrarTodo(); abrirCanasta();" ${lote.stock <= 0 ? 'disabled' : ''}>
               + Agregar a canasta
             </button>
@@ -384,6 +419,7 @@ function agregarAlCarrito(loteId, boton) {
   if (existente) {
     if (existente.cantidad < lote.stock) {
       existente.cantidad += 1;
+      existente.precio = lote.precio;
       mostrarToast(`+1 ${lote.nombre} en tu canasta.`);
     } else {
       mostrarToast('Ya agregaste todo el stock disponible de este lote.');
@@ -394,7 +430,7 @@ function agregarAlCarrito(loteId, boton) {
       id: lote.id,
       nombre: lote.nombre,
       precio: lote.precio,
-      precioReferencia: lote.precioReferencia || lote.precio,
+      precioReferencia: lote.precioOriginal || lote.precioReferencia || lote.precio,
       imagen: lote.imagen,
       cantidad: 1
     });
@@ -519,6 +555,7 @@ function confirmarPedido(event) {
 
   const itemsPedido = carrito.map(i => ({
     id: i.id,
+    loteId: i.id,
     nombre: i.nombre,
     cantidad: i.cantidad
   }));
@@ -550,12 +587,12 @@ function confirmarPedido(event) {
 
 function limpiarTextoQr(texto, maxLen = 40) {
   return String(texto || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/\|/g, ' ')
-    .replace(/[^\x20-\x7E]/g, '')
-    .trim()
-    .slice(0, maxLen);
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\|/g, ' ')
+      .replace(/[^\x20-\x7E]/g, '')
+      .trim()
+      .slice(0, maxLen);
 }
 
 function mostrarComprobante(pedido) {
@@ -563,17 +600,18 @@ function mostrarComprobante(pedido) {
   const contenido = document.getElementById('modal-recibo-contenido');
   if (!modal || !contenido) return;
 
-  // Payload en ASCII limpio (evita el fallo de qrcodejs con acentos como "Pérez")
+  activarWakeLockRecibo();
+
   const clienteLimpio = limpiarTextoQr(pedido.cliente, 32);
   const puntoLimpio = limpiarTextoQr(pedido.punto, 48);
   const payloadQr = `KUXAAN|${pedido.folio}|${clienteLimpio}|${puntoLimpio}|${pedido.total.toFixed(2)}`;
 
   const textoWhatsapp = encodeURIComponent(
-    `Hola Kuxa'an Confirmo mi preventa para la ruta del viernes:\n` +
-    `• Folio: ${pedido.folio}\n` +
-    `• Nombre: ${pedido.cliente}\n` +
-    `• Punto en Chetumal: ${pedido.punto}\n` +
-    `• Total apartado: $${pedido.total.toFixed(2)} MXN (80% directo al productor)`
+      `Hola Kuxa'an Confirmo mi preventa para la ruta del viernes:\n` +
+      `• Folio: ${pedido.folio}\n` +
+      `• Nombre: ${pedido.cliente}\n` +
+      `• Punto en Chetumal: ${pedido.punto}\n` +
+      `• Total apartado: $${pedido.total.toFixed(2)} MXN (80% directo al productor)`
   );
 
   contenido.innerHTML = `
@@ -654,7 +692,7 @@ function mostrarComprobante(pedido) {
     });
   } else if (qrContenedor) {
     qrContenedor.innerHTML =
-      '<small style="color: var(--texto-suave); font-size: 0.72rem; text-align: center;">Sin conexión para QR. Usa el folio manual.</small>';
+        '<small style="color: var(--texto-suave); font-size: 0.72rem; text-align: center;">Librería QR no cargada. Usa el folio manual.</small>';
   }
 }
 
@@ -678,12 +716,12 @@ function asegurarModalRastreo() {
 
 function normalizarTextoBusqueda(texto) {
   return String(texto || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
 }
 
 function coincideTitularPedido(nombreGuardado, nombreIngresado) {
@@ -695,7 +733,7 @@ function coincideTitularPedido(nombreGuardado, nombreIngresado) {
   const palabrasIngresadas = limpioIngresado.split(' ').filter(Boolean);
 
   return palabrasIngresadas.every(p =>
-    palabrasGuardadas.some(pg => pg === p || (p.length >= 4 && pg.startsWith(p)))
+      palabrasGuardadas.some(pg => pg === p || (p.length >= 4 && pg.startsWith(p)))
   );
 }
 
@@ -705,8 +743,8 @@ function renderizarMisPedidos() {
 
   const misFolios = obtenerMisFolios();
   const misPedidos = misFolios
-    .map(folio => (estado.pedidos || []).find(p => p.folio === folio))
-    .filter(Boolean);
+      .map(folio => (estado.pedidos || []).find(p => p.folio.toUpperCase() === String(folio).toUpperCase()))
+      .filter(Boolean);
 
   bloque.style.display = 'block';
   bloque.innerHTML = `
@@ -734,11 +772,11 @@ function renderizarMisPedidos() {
 
     ${
       misPedidos.length > 0
-        ? `
+          ? `
           <div class="mis-pedidos-lista">
             ${misPedidos
               .map(
-                p => `
+                  p => `
                 <div class="item-mi-pedido">
                   <div>
                     <div>
@@ -765,8 +803,8 @@ function renderizarMisPedidos() {
               .join('')}
           </div>
         `
-        : `<p style="font-size: 0.76rem; color: var(--texto-suave); margin: 0;">Para proteger tu QR, consulta cualquier pedido ingresando su folio y el nombre o apellido con el que se registró.</p>`
-    }
+          : `<p style="font-size: 0.76rem; color: var(--texto-suave); margin: 0;">Para proteger tu QR, consulta cualquier pedido ingresando su folio y el nombre o apellido con el que se registró.</p>`
+  }
   `;
 }
 
@@ -794,7 +832,7 @@ function buscarPedidoPorFolio(event) {
 
   estado = obtenerEstado();
   const pedido = (estado.pedidos || []).find(
-    p => p.folio.toUpperCase() === folio && coincideTitularPedido(p.cliente, nombre)
+      p => p.folio.toUpperCase() === folio && coincideTitularPedido(p.cliente, nombre)
   );
 
   if (!pedido) {
@@ -822,6 +860,7 @@ function abrirRastreoPedido(folio) {
 
   const rutaConfirmada = estado.rutaActiva.acumuladoPreventa >= estado.rutaActiva.umbralMinimo;
   const entregado = Boolean(pedido.entregado);
+  const horaEntrega = pedido.horaEntrega || pedido.horaValidacion || '';
 
   let tituloEstado = 'Preventa recibida · Esperando umbral de ruta';
   let descEstado = 'Tu apartado ya está registrado. Al completarse $1,000 MXN confirmamos la salida del viernes.';
@@ -830,7 +869,7 @@ function abrirRastreoPedido(folio) {
 
   if (entregado) {
     tituloEstado = 'Entregado y validado con QR';
-    descEstado = `Recogido en ${pedido.punto}${pedido.horaValidacion ? ` · ${pedido.horaValidacion}` : ''}.`;
+    descEstado = `Recogido en ${pedido.punto}${horaEntrega ? ` · ${horaEntrega}` : ''}.`;
     porcentaje = 100;
     pasoActual = 5;
   } else if (rutaConfirmada) {
@@ -852,47 +891,47 @@ function abrirRastreoPedido(folio) {
     {
       titulo: 'En ruta consolidada hacia Chetumal',
       detalle: rutaConfirmada
-        ? 'Viaje del viernes confirmado. Transporte colectivo sin costo extra.'
-        : 'Se activa automáticamente al reunir el umbral mínimo semanal.'
+          ? 'Viaje del viernes confirmado. Transporte colectivo sin costo extra.'
+          : 'Se activa automáticamente al reunir el umbral mínimo semanal.'
     },
     {
       titulo: 'Listo para recoger en tu punto aliado',
-      detalle: `${pedido.punto} · Viernes a partir de las 10:00 h.`
+      detalle: `${pedido.punto} · Viernes a partir de las 11:00 h.`
     },
     {
       titulo: 'Entregado y validado con QR',
       detalle: entregado
-        ? `Entrega confirmada en mostrador${pedido.horaValidacion ? ` (${pedido.horaValidacion})` : ''}.`
-        : 'Presenta tu código QR al recoger tu canasta.'
+          ? `Entrega confirmada en mostrador${horaEntrega ? ` (${horaEntrega})` : ''}.`
+          : 'Presenta tu código QR al recoger tu canasta.'
     }
   ];
 
   const htmlPasos = pasos
-    .map((paso, idx) => {
-      const num = idx + 1;
-      let clase = 'pendiente';
-      let icono = '';
-      if (entregado || num < pasoActual) {
-        clase = 'completado';
-        icono = '✓';
-      } else if (num === pasoActual) {
-        clase = 'actual';
-        icono = '•';
-      }
-      return `
+      .map((paso, idx) => {
+        const num = idx + 1;
+        let clase = 'pendiente';
+        let icono = '';
+        if (entregado || num < pasoActual) {
+          clase = 'completado';
+          icono = '✓';
+        } else if (num === pasoActual) {
+          clase = 'actual';
+          icono = '•';
+        }
+        return `
         <li class="timeline-paso ${clase}">
           <span class="timeline-punto">${icono}</span>
           <strong>${paso.titulo}</strong>
           <span>${paso.detalle}</span>
         </li>
       `;
-    })
-    .join('');
+      })
+      .join('');
 
   const htmlItems =
-    Array.isArray(pedido.items) && pedido.items.length > 0
-      ? `<ul>${pedido.items.map(it => `<li>${it.cantidad}× ${it.nombre}</li>`).join('')}</ul>`
-      : `<div style="color: var(--texto-suave); margin-top: 0.25rem;">Canasta de preventa · Total $${Number(pedido.total).toFixed(2)} MXN</div>`;
+      Array.isArray(pedido.items) && pedido.items.length > 0
+          ? `<ul>${pedido.items.map(it => `<li>${it.cantidad}× ${it.nombre}</li>`).join('')}</ul>`
+          : `<div style="color: var(--texto-suave); margin-top: 0.25rem;">Canasta de preventa · Total $${Number(pedido.total).toFixed(2)} MXN</div>`;
 
   cerrarCanasta();
   cerrarModales();
@@ -945,7 +984,7 @@ function abrirRastreoPedido(folio) {
 
 function reabrirQrPedido(folio) {
   estado = obtenerEstado();
-  const pedido = estado.pedidos.find(p => p.folio === folio);
+  const pedido = estado.pedidos.find(p => p.folio.toUpperCase() === String(folio).toUpperCase());
   if (!pedido) return;
   cerrarCanasta();
   cerrarModales();
@@ -976,8 +1015,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const selectPunto = document.getElementById('punto-recoleccion');
   if (selectPunto) {
     selectPunto.innerHTML = estado.puntosRecoleccion
-      .map(p => `<option value="${p}">${p}</option>`)
-      .join('');
+        .map(p => `<option value="${p}">${p}</option>`)
+        .join('');
   }
 
   renderizarRuta();
@@ -986,6 +1025,25 @@ document.addEventListener('DOMContentLoaded', () => {
   renderizarMisPedidos();
   actualizarCuentaRegresiva();
   setInterval(actualizarCuentaRegresiva, 1000);
+
+  // Sincronización en tiempo real entre pestañas (descuento -20% desde Admin o cosechas nuevas)
+  window.addEventListener('storage', e => {
+    if (!e.key || e.key.includes('kuxaan')) {
+      estado = obtenerEstado();
+      carrito = cargarCarrito();
+      renderizarRuta();
+      renderizarCatalogo();
+      renderizarCarrito();
+      renderizarMisPedidos();
+    }
+  });
+
+  // Reactiva Wake Lock si el comprobante QR sigue abierto al volver a la pestaña
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && document.getElementById('modal-recibo')?.classList.contains('abierto')) {
+      activarWakeLockRecibo();
+    }
+  });
 
   // Sombra en header + línea dorada de progreso acelerada por GPU
   const headerPrincipal = document.getElementById('encabezado-principal');
@@ -998,23 +1056,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let scrollPendiente = false;
   window.addEventListener(
-    'scroll',
-    () => {
-      if (scrollPendiente) return;
-      scrollPendiente = true;
-      requestAnimationFrame(() => {
-        const scrollY = window.scrollY;
-        headerPrincipal?.classList.toggle('scrolled', scrollY > 12);
+      'scroll',
+      () => {
+        if (scrollPendiente) return;
+        scrollPendiente = true;
+        requestAnimationFrame(() => {
+          const scrollY = window.scrollY;
+          headerPrincipal?.classList.toggle('scrolled', scrollY > 12);
 
-        if (lineaScroll) {
-          const docAltura = document.documentElement.scrollHeight - window.innerHeight;
-          const progreso = docAltura > 0 ? Math.min(1, Math.max(0, scrollY / docAltura)) : 0;
-          lineaScroll.style.transform = `scaleX(${progreso})`;
-        }
-        scrollPendiente = false;
-      });
-    },
-    { passive: true }
+          if (lineaScroll) {
+            const docAltura = document.documentElement.scrollHeight - window.innerHeight;
+            const progreso = docAltura > 0 ? Math.min(1, Math.max(0, scrollY / docAltura)) : 0;
+            lineaScroll.style.transform = `scaleX(${progreso})`;
+          }
+          scrollPendiente = false;
+        });
+      },
+      { passive: true }
   );
 
   // Cerrar con Escape
@@ -1024,17 +1082,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Revelado al hacer scroll + contadores
   const observador = new IntersectionObserver(
-    entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('en-vista');
-          entry.target.querySelectorAll('[data-contador]').forEach(animarContador);
-          observador.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.14 }
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('en-vista');
+            entry.target.querySelectorAll('[data-contador]').forEach(animarContador);
+            observador.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.14 }
   );
 
   document.querySelectorAll('.revelar').forEach(el => observador.observe(el));
 });
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}

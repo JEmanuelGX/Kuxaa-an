@@ -9,298 +9,310 @@
   <link rel="stylesheet" href="css/productor.css?v=2" />
 </head>
 <body>
-  <div class="barra-aviso">
-    <span>Modo Campo · <strong>Registro de cosechas, control de mermas y etiquetado QR</strong> · Othón P. Blanco</span>
-  </div>
+<div class="barra-aviso">
+  <span>Modo Campo · <strong>Registro de cosechas, control de mermas y etiquetado QR</strong> · Othón P. Blanco</span>
+</div>
 
-  <header class="encabezado" id="encabezado-principal">
-    <div class="encabezado-inner">
-      <a href="index.html" class="marca">
-        <div class="marca-icono">
-          <img src="img/logo-kuxaan.jpg" alt="Logo Kuxa'an" />
-        </div>
-        <div class="marca-texto">
-          <h1>Kuxa'an</h1>
-          <span>Colectivo Utsil Koonol · Chetumal</span>
-        </div>
-      </a>
-
-      <nav class="nav-principal" aria-label="Navegación principal">
-        <a href="index.html">Tienda Preventa</a>
-        <a href="productor.html" class="activo">Panel Productor</a>
-        <a href="trazabilidad.html?lote=LOTE-01">Trazabilidad QR</a>
-        <a href="admin.html">Administración</a>
-      </nav>
-
-      <div class="acciones-header">
-        <button type="button" class="btn-canasta-header" onclick="abrirModalCosecha()">
-          + Nueva cosecha
-        </button>
-        <button type="button" class="btn-hamburguesa" onclick="toggleMenuMovil()" aria-label="Abrir menú">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <line x1="3" y1="6" x2="21" y2="6"/>
-            <line x1="3" y1="12" x2="21" y2="12"/>
-            <line x1="3" y1="18" x2="21" y2="18"/>
-          </svg>
-        </button>
+<header class="encabezado" id="encabezado-principal">
+  <div class="encabezado-inner">
+    <a href="index.html" class="marca">
+      <div class="marca-icono">
+        <img src="img/logo-kuxaan.jpg" alt="Logo Kuxa'an" />
       </div>
-    </div>
+      <div class="marca-texto">
+        <h1>Kuxa'an</h1>
+        <span>Colectivo Utsil Koonol · Chetumal</span>
+      </div>
+    </a>
 
-    <nav class="menu-movil" id="menu-movil" aria-label="Menú móvil">
+    <nav class="nav-principal" aria-label="Navegación principal">
       <a href="index.html">Tienda Preventa</a>
       <a href="productor.html" class="activo">Panel Productor</a>
       <a href="trazabilidad.html?lote=LOTE-01">Trazabilidad QR</a>
       <a href="admin.html">Administración</a>
     </nav>
 
-    <div class="linea-progreso-scroll" id="linea-scroll"></div>
-  </header>
+    <div class="acciones-header">
+      <button type="button" class="btn-canasta-header" onclick="abrirModalCosecha()">
+        + Nueva cosecha
+      </button>
+      <button type="button" class="btn-hamburguesa" onclick="toggleMenuMovil()" aria-label="Abrir menú">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
 
-  <main class="contenedor">
-    <section class="hero-productor">
-      <div>
+  <nav class="menu-movil" id="menu-movil" aria-label="Menú móvil">
+    <a href="index.html">Tienda Preventa</a>
+    <a href="productor.html" class="activo">Panel Productor</a>
+    <a href="trazabilidad.html?lote=LOTE-01">Trazabilidad QR</a>
+    <a href="admin.html">Administración</a>
+  </nav>
+
+  <div class="linea-progreso-scroll" id="linea-scroll"></div>
+</header>
+
+<main class="contenedor">
+  <section class="hero-productor">
+    <div>
         <span class="estado-campo-pill" id="hero-pill-conexion">
           <span class="punto-vivo"></span>
           Enlace Starlink portátil · Sincronización en parcela activa
         </span>
-        <h2 id="saludo-productor">Panel de Productores Rurales</h2>
-        <p>
-          Registra cosechas recién cortadas, recibe alertas tempranas antes de que venza un lote y asegura tu pago antes de viajar a Chetumal.
-        </p>
-      </div>
+      <h2 id="saludo-productor">Panel de Productores Rurales</h2>
+      <p>
+        Registra cosechas recién cortadas, recibe alertas tempranas antes de que venza un lote y asegura tu pago antes de viajar a Chetumal.
+      </p>
+    </div>
 
-      <div class="controles-hero-productor">
-        <select id="filtro-productor" class="select-productor" onchange="cambiarProductor(this.value)" aria-label="Filtrar por productor"></select>
-        <button type="button" class="btn btn-miel" onclick="abrirModalCosecha()">+ Registrar cosecha</button>
-      </div>
-    </section>
+    <div class="controles-hero-productor">
+      <select id="filtro-productor" class="select-productor" onchange="cambiarProductor(this.value)" aria-label="Filtrar por productor"></select>
+      <button type="button" class="btn btn-miel" onclick="abrirModalCosecha()">+ Registrar cosecha</button>
+    </div>
+  </section>
 
-    <!-- Simulador Modo Parcela sin Señal -> Sincronización Starlink -->
-    <section class="barra-conectividad-campo" id="barra-conectividad-campo" aria-label="Control de conectividad rural">
-      <div class="conectividad-top">
-        <div class="conectividad-info">
+  <!-- Simulador Modo Parcela sin Señal -> Sincronización Starlink -->
+  <section class="barra-conectividad-campo" id="barra-conectividad-campo" aria-label="Control de conectividad rural">
+    <div class="conectividad-top">
+      <div class="conectividad-info">
           <span class="badge-red-campo" id="badge-red-campo">
             <span class="punto-red"></span>
             <span id="texto-estado-red">En línea · Starlink activo (148 Mbps)</span>
           </span>
-          <div class="telemetria-equipo">
-            <span>Estación de energía: <strong>88%</strong></span>
-            <span>Impresora térmica BT: <strong>Lista</strong></span>
-            <span>Cola local: <strong id="contador-cola-local">0 pendientes</strong></span>
-          </div>
-        </div>
-
-        <div class="conectividad-acciones" id="acciones-conectividad-campo"></div>
-      </div>
-
-      <div class="progreso-starlink-box" id="progreso-starlink-box">
-        <div class="progreso-starlink-texto">
-          <span id="progreso-starlink-msg">Alineando antena Starlink...</span>
-          <span id="progreso-starlink-pct">0%</span>
-        </div>
-        <div class="progreso-starlink-pista">
-          <div class="progreso-starlink-fill" id="progreso-starlink-fill"></div>
+        <div class="telemetria-equipo">
+          <span>Estación de energía: <strong>88%</strong></span>
+          <span>Impresora térmica BT: <strong>Lista</strong></span>
+          <span>Cola local: <strong id="contador-cola-local">0 pendientes</strong></span>
         </div>
       </div>
 
-      <div class="cola-offline-wrap" id="cola-offline-wrap">
-        <div class="cola-offline-titulo">
-          <span>Registros guardados en memoria local sin señal celular (esperando enlace satelital)</span>
-        </div>
-        <div class="lista-cola-offline" id="lista-cola-offline"></div>
-      </div>
-    </section>
-
-    <!-- KPIs rápidos -->
-    <section class="grid-kpis-productor">
-      <article class="kpi-box">
-        <span class="kpi-etiqueta">Existencias disponibles</span>
-        <div class="kpi-valor" id="kpi-unidades">0</div>
-        <span class="kpi-sub" id="kpi-lotes-sub">0 lotes activos</span>
-      </article>
-
-      <article class="kpi-box alerta-kpi">
-        <span class="kpi-etiqueta">Próximos a vencer</span>
-        <div class="kpi-valor" id="kpi-alertas">0</div>
-        <span class="kpi-sub">Candidatos a descuento -20%</span>
-      </article>
-
-      <article class="kpi-box">
-        <span class="kpi-etiqueta">Valor en inventario</span>
-        <div class="kpi-valor" id="kpi-valor">$0</div>
-        <span class="kpi-sub">Precio directo en tienda</span>
-      </article>
-
-      <article class="kpi-box">
-        <span class="kpi-etiqueta">Pago directo ruta (80%)</span>
-        <div class="kpi-valor" id="kpi-ingreso">$0</div>
-        <span class="kpi-sub">Preventas confirmadas esta semana</span>
-      </article>
-    </section>
-
-    <section class="layout-productor">
-      <div class="columna-principal-prod">
-        <section class="panel-seccion">
-          <div class="panel-seccion-header">
-            <div>
-              <span class="seccion-eyebrow">Prevención de mermas (Meta: −30% desperdicio)</span>
-              <h3>Alertas de caducidad próxima</h3>
-            </div>
-            <span class="contador-pill" id="badge-total-alertas">0 alertas</span>
-          </div>
-          <div class="lista-alertas" id="lista-alertas-merma"></div>
-        </section>
-
-        <section class="panel-seccion">
-          <div class="panel-seccion-header">
-            <div>
-              <span class="seccion-eyebrow">Control en parcela</span>
-              <h3>Inventario en tiempo real</h3>
-            </div>
-            <span class="contador-pill" id="badge-total-lotes">0 lotes</span>
-          </div>
-          <div class="lista-inventario" id="lista-inventario"></div>
-        </section>
-      </div>
-
-      <aside class="sidebar-productor">
-        <section class="card-ruta-prod" id="ruta-sidebar-productor"></section>
-
-        <section class="card-bitacora">
-          <h4>Actividad reciente en campo</h4>
-          <ul class="lista-bitacora" id="lista-bitacora"></ul>
-        </section>
-      </aside>
-    </section>
-  </main>
-
-  <footer class="pie-pagina">
-    <div><strong>Kuxa'an · Colectivo Utsil Koonol</strong> — Panel de Productores Rurales · El Ingenio &amp; Álvaro Obregón, Othón P. Blanco.</div>
-    <button type="button" onclick="reiniciarDemo()" class="link-demo-reset">Restablecer datos de demostración</button>
-  </footer>
-
-  <div class="backdrop" id="drawer-backdrop" onclick="cerrarModalesProd()"></div>
-
-  <!-- Modal Registrar Cosecha -->
-  <div class="modal" id="modal-cosecha" role="dialog" aria-modal="true" aria-label="Registrar nueva cosecha">
-    <div class="modal-caja">
-      <div class="modal-header-simple">
-        <h3>Registrar nueva cosecha o lote</h3>
-        <button type="button" class="btn-cerrar" onclick="cerrarModalesProd()" aria-label="Cerrar">✕</button>
-      </div>
-
-      <form id="form-nueva-cosecha" class="modal-body-form" onsubmit="guardarNuevaCosecha(event)">
-        <div id="aviso-modal-offline" style="display: none; background: #fff4e5; border: 1px solid #e7c28e; color: #8a4f0a; border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.79rem; margin-bottom: 0.9rem;">
-          <strong>Modo parcela sin señal:</strong> esta cosecha se guardará localmente en el equipo y se publicará en la tienda al conectar Starlink.
-        </div>
-
-        <div class="modal-form-grid">
-          <div class="campo campo-full">
-            <label for="nueva-nombre">Nombre del producto</label>
-            <input type="text" id="nueva-nombre" placeholder="Ej. Chile habanero fresco (500 g)" required />
-          </div>
-
-          <div class="campo">
-            <label for="nueva-productor">Nombre del productor</label>
-            <input type="text" id="nueva-productor" value="Gelmy Sugeiry Dzib Gil" required />
-          </div>
-
-          <div class="campo">
-            <label for="nueva-comunidad">Comunidad rural (ZAP)</label>
-            <select id="nueva-comunidad">
-              <option value="El Ingenio">El Ingenio</option>
-              <option value="Álvaro Obregón">Álvaro Obregón</option>
-            </select>
-          </div>
-
-          <div class="campo">
-            <label for="nueva-categoria">Categoría</label>
-            <select id="nueva-categoria">
-              <option value="hortalizas">Hortalizas y milpa</option>
-              <option value="miel">Miel artesanal</option>
-            </select>
-          </div>
-
-          <div class="campo">
-            <label for="nueva-imagen">Fotografía del producto</label>
-            <select id="nueva-imagen">
-              <option value="img/canasta-hortalizas.jpg">Hortalizas de temporada</option>
-              <option value="img/calabaza-local.jpg">Calabaza, elote y tubérculos</option>
-              <option value="img/miel-melipona.jpg">Miel Melipona (vidrio)</option>
-              <option value="img/miel-multiflora.jpg">Miel Multiflora (vidrio)</option>
-            </select>
-          </div>
-
-          <div class="campo">
-            <label for="nueva-precio">Precio directo (MXN)</label>
-            <input type="number" id="nueva-precio" min="5" step="1" value="65" required />
-          </div>
-
-          <div class="campo">
-            <label for="nueva-unidad">Unidad de venta</label>
-            <input type="text" id="nueva-unidad" placeholder="Ej. kg, bolsa, frasco" value="kg" required />
-          </div>
-
-          <div class="campo">
-            <label for="nueva-stock">Existencia disponible</label>
-            <input type="number" id="nueva-stock" min="1" value="20" required />
-          </div>
-
-          <div class="campo">
-            <label for="nueva-caducidad">Fecha estimada de caducidad</label>
-            <input type="date" id="nueva-caducidad" required />
-          </div>
-
-          <div class="campo campo-full">
-            <label for="nueva-metodo">Método de cosecha (visible en código QR)</label>
-            <textarea id="nueva-metodo" placeholder="Ej. Cosecha manual sin pesticidas en parcela familiar de El Ingenio."></textarea>
-          </div>
-        </div>
-
-        <button type="submit" id="btn-submit-cosecha" class="btn btn-primario" style="width: 100%; margin-top: 0.6rem; padding: 0.82rem;">
-          Publicar cosecha y generar código QR
-        </button>
-      </form>
+      <div class="conectividad-acciones" id="acciones-conectividad-campo"></div>
     </div>
-  </div>
 
-  <!-- Modal Reportar Merma -->
-  <div class="modal" id="modal-merma" role="dialog" aria-modal="true" aria-label="Reportar merma de lote">
-    <div class="modal-caja modal-chico">
-      <div class="modal-header-simple">
-        <h3>Reportar merma de producto</h3>
-        <button type="button" class="btn-cerrar" onclick="cerrarModalesProd()" aria-label="Cerrar">✕</button>
+    <div class="progreso-starlink-box" id="progreso-starlink-box">
+      <div class="progreso-starlink-texto">
+        <span id="progreso-starlink-msg">Alineando antena Starlink...</span>
+        <span id="progreso-starlink-pct">0%</span>
+      </div>
+      <div class="progreso-starlink-pista">
+        <div class="progreso-starlink-fill" id="progreso-starlink-fill"></div>
+      </div>
+    </div>
+
+    <div class="cola-offline-wrap" id="cola-offline-wrap">
+      <div class="cola-offline-titulo">
+        <span>Registros guardados en memoria local sin señal celular (esperando enlace satelital)</span>
+      </div>
+      <div class="lista-cola-offline" id="lista-cola-offline"></div>
+    </div>
+  </section>
+
+  <!-- Franja operativa: Ciclo semanal de cosecha bajo demanda -->
+  <section aria-label="Ciclo operativo semanal"
+           style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; padding: 14px 20px; margin: 1.15rem 0; display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; font-size: 0.88rem; color: #14532d;">
+      <span style="font-weight: 800; display: inline-flex; align-items: center; gap: 6px; color: #1b4332;">
+        Ciclo de Cosecha Bajo Demanda:
+      </span>
+    <span><strong>1. Cierre preventa:</strong> Jueves 6:00 PM</span>
+    <span><strong>2. Corte y etiquetado QR:</strong> Viernes 6:00 AM</span>
+    <span><strong>3. Entrega en Chetumal:</strong> Viernes 11:00 AM – 2:00 PM</span>
+  </section>
+
+  <!-- KPIs rápidos -->
+  <section class="grid-kpis-productor">
+    <article class="kpi-box">
+      <span class="kpi-etiqueta">Existencias disponibles</span>
+      <div class="kpi-valor" id="kpi-unidades">0</div>
+      <span class="kpi-sub" id="kpi-lotes-sub">0 lotes activos</span>
+    </article>
+
+    <article class="kpi-box alerta-kpi">
+      <span class="kpi-etiqueta">Próximos a vencer</span>
+      <div class="kpi-valor" id="kpi-alertas">0</div>
+      <span class="kpi-sub">Candidatos a descuento -20%</span>
+    </article>
+
+    <article class="kpi-box">
+      <span class="kpi-etiqueta">Valor en inventario</span>
+      <div class="kpi-valor" id="kpi-valor">$0</div>
+      <span class="kpi-sub">Precio directo en tienda</span>
+    </article>
+
+    <article class="kpi-box">
+      <span class="kpi-etiqueta">Pago directo ruta (80%)</span>
+      <div class="kpi-valor" id="kpi-ingreso">$0</div>
+      <span class="kpi-sub">Preventas confirmadas esta semana</span>
+    </article>
+  </section>
+
+  <section class="layout-productor">
+    <div class="columna-principal-prod">
+      <section class="panel-seccion">
+        <div class="panel-seccion-header">
+          <div>
+            <span class="seccion-eyebrow">Prevención de mermas (Meta: −30% desperdicio)</span>
+            <h3>Alertas de caducidad próxima</h3>
+          </div>
+          <span class="contador-pill" id="badge-total-alertas">0 alertas</span>
+        </div>
+        <div class="lista-alertas" id="lista-alertas-merma"></div>
+      </section>
+
+      <section class="panel-seccion">
+        <div class="panel-seccion-header">
+          <div>
+            <span class="seccion-eyebrow">Control en parcela</span>
+            <h3>Inventario en tiempo real</h3>
+          </div>
+          <span class="contador-pill" id="badge-total-lotes">0 lotes</span>
+        </div>
+        <div class="lista-inventario" id="lista-inventario"></div>
+      </section>
+    </div>
+
+    <aside class="sidebar-productor">
+      <section class="card-ruta-prod" id="ruta-sidebar-productor"></section>
+
+      <section class="card-bitacora">
+        <h4>Actividad reciente en campo</h4>
+        <ul class="lista-bitacora" id="lista-bitacora"></ul>
+      </section>
+    </aside>
+  </section>
+</main>
+
+<footer class="pie-pagina">
+  <div><strong>Kuxa'an · Colectivo Utsil Koonol</strong> — Panel de Productores Rurales · El Ingenio &amp; Álvaro Obregón, Othón P. Blanco.</div>
+  <button type="button" onclick="reiniciarDemo()" class="link-demo-reset">Restablecer datos de demostración</button>
+</footer>
+
+<div class="backdrop" id="drawer-backdrop" onclick="cerrarModalesProd()"></div>
+
+<!-- Modal Registrar Cosecha -->
+<div class="modal" id="modal-cosecha" role="dialog" aria-modal="true" aria-label="Registrar nueva cosecha">
+  <div class="modal-caja">
+    <div class="modal-header-simple">
+      <h3>Registrar nueva cosecha o lote</h3>
+      <button type="button" class="btn-cerrar" onclick="cerrarModalesProd()" aria-label="Cerrar">✕</button>
+    </div>
+
+    <form id="form-nueva-cosecha" class="modal-body-form" onsubmit="guardarNuevaCosecha(event)">
+      <div id="aviso-modal-offline" style="display: none; background: #fff4e5; border: 1px solid #e7c28e; color: #8a4f0a; border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.79rem; margin-bottom: 0.9rem;">
+        <strong>Modo parcela sin señal:</strong> esta cosecha se guardará localmente en el equipo y se publicará en la tienda al conectar Starlink.
       </div>
 
-      <form class="modal-body-form" onsubmit="confirmarMerma(event)">
-        <p style="font-size: 0.92rem; font-weight: 700; color: var(--selva);" id="merma-lote-titulo"></p>
-        <p style="font-size: 0.8rem; color: var(--texto-suave); margin-bottom: 1rem;" id="merma-stock-actual"></p>
-
-        <div class="campo">
-          <label for="merma-cantidad">Unidades a descontar del inventario</label>
-          <input type="number" id="merma-cantidad" min="1" value="1" required />
+      <div class="modal-form-grid">
+        <div class="campo campo-full">
+          <label for="nueva-nombre">Nombre del producto</label>
+          <input type="text" id="nueva-nombre" placeholder="Ej. Chile habanero fresco (500 g)" required />
         </div>
 
         <div class="campo">
-          <label for="merma-motivo">Motivo principal</label>
-          <select id="merma-motivo">
-            <option value="Maduración acelerada por calor">Maduración acelerada por calor</option>
-            <option value="Daño físico en cosecha o traslado">Daño físico en cosecha o traslado</option>
-            <option value="Próximo a caducidad sin desplazamiento">Próximo a caducidad sin desplazamiento</option>
+          <label for="nueva-productor">Nombre del productor</label>
+          <input type="text" id="nueva-productor" value="Gelmy Sugeiry Dzib Gil" required />
+        </div>
+
+        <div class="campo">
+          <label for="nueva-comunidad">Comunidad rural (ZAP)</label>
+          <select id="nueva-comunidad">
+            <option value="El Ingenio">El Ingenio</option>
+            <option value="Álvaro Obregón">Álvaro Obregón</option>
           </select>
         </div>
 
-        <button type="submit" class="btn btn-merma" style="width: 100%; padding: 0.78rem; font-weight: 700;">
-          Confirmar baja por merma
-        </button>
-      </form>
-    </div>
+        <div class="campo">
+          <label for="nueva-categoria">Categoría</label>
+          <select id="nueva-categoria">
+            <option value="hortalizas">Hortalizas y milpa</option>
+            <option value="miel">Miel artesanal</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="nueva-imagen">Fotografía del producto</label>
+          <select id="nueva-imagen">
+            <option value="img/canasta-hortalizas.jpg">Hortalizas de temporada</option>
+            <option value="img/calabaza-local.jpg">Calabaza, elote y tubérculos</option>
+            <option value="img/miel-melipona.jpg">Miel Melipona (vidrio)</option>
+            <option value="img/miel-multiflora.jpg">Miel Multiflora (vidrio)</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="nueva-precio">Precio directo (MXN)</label>
+          <input type="number" id="nueva-precio" min="5" step="1" value="65" required />
+        </div>
+
+        <div class="campo">
+          <label for="nueva-unidad">Unidad de venta</label>
+          <input type="text" id="nueva-unidad" placeholder="Ej. kg, bolsa, frasco" value="kg" required />
+        </div>
+
+        <div class="campo">
+          <label for="nueva-stock">Existencia disponible</label>
+          <input type="number" id="nueva-stock" min="1" value="20" required />
+        </div>
+
+        <div class="campo">
+          <label for="nueva-caducidad">Fecha estimada de caducidad</label>
+          <input type="date" id="nueva-caducidad" required />
+        </div>
+
+        <div class="campo campo-full">
+          <label for="nueva-metodo">Método de cosecha (visible en código QR)</label>
+          <textarea id="nueva-metodo" placeholder="Ej. Cosecha manual sin pesticidas en parcela familiar de El Ingenio."></textarea>
+        </div>
+      </div>
+
+      <button type="submit" id="btn-submit-cosecha" class="btn btn-primario" style="width: 100%; margin-top: 0.6rem; padding: 0.82rem;">
+        Publicar cosecha y generar código QR
+      </button>
+    </form>
   </div>
+</div>
 
-  <div id="toast-aviso" class="toast" role="status" aria-live="polite"></div>
+<!-- Modal Reportar Merma -->
+<div class="modal" id="modal-merma" role="dialog" aria-modal="true" aria-label="Reportar merma de lote">
+  <div class="modal-caja modal-chico">
+    <div class="modal-header-simple">
+      <h3>Reportar merma de producto</h3>
+      <button type="button" class="btn-cerrar" onclick="cerrarModalesProd()" aria-label="Cerrar">✕</button>
+    </div>
 
-  <script src="js/data.js"></script>
-  <script src="js/productor.js?v=2"></script>
-  <script src="js/roles-demo.js"></script>
+    <form class="modal-body-form" onsubmit="confirmarMerma(event)">
+      <p style="font-size: 0.92rem; font-weight: 700; color: var(--selva);" id="merma-lote-titulo"></p>
+      <p style="font-size: 0.8rem; color: var(--texto-suave); margin-bottom: 1rem;" id="merma-stock-actual"></p>
+
+      <div class="campo">
+        <label for="merma-cantidad">Unidades a descontar del inventario</label>
+        <input type="number" id="merma-cantidad" min="1" value="1" required />
+      </div>
+
+      <div class="campo">
+        <label for="merma-motivo">Motivo principal</label>
+        <select id="merma-motivo">
+          <option value="Maduración acelerada por calor">Maduración acelerada por calor</option>
+          <option value="Daño físico en cosecha o traslado">Daño físico en cosecha o traslado</option>
+          <option value="Próximo a caducidad sin desplazamiento">Próximo a caducidad sin desplazamiento</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-merma" style="width: 100%; padding: 0.78rem; font-weight: 700;">
+        Confirmar baja por merma
+      </button>
+    </form>
+  </div>
+</div>
+
+<div id="toast-aviso" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/productor.js?v=2"></script>
+<script src="js/roles-demo.js"></script>
+<script src="js/auth-demo.js"></script>
 </body>
 </html>

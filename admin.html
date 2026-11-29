@@ -10,356 +10,360 @@
   <link rel="stylesheet" href="css/admin.css?v=3" />
 </head>
 <body>
-  <div class="barra-aviso">
-    <span>Centro Operativo Colectivo Utsil Koonol · <strong>Calle Cedro 119C, Chetumal</strong> · Corte de ruta semanal</span>
-  </div>
+<div class="barra-aviso">
+  <span>Centro Operativo Colectivo Utsil Koonol · <strong>Calle Cedro 119C, Chetumal</strong> · Corte de ruta semanal</span>
+</div>
 
-  <header class="encabezado" id="encabezado-principal">
-    <div class="encabezado-inner">
-      <a href="index.html" class="marca">
-        <div class="marca-icono">
-          <img src="img/logo-kuxaan.jpg" alt="Logo Kuxa'an" />
-        </div>
-        <div class="marca-texto">
-          <h1>Kuxa'an</h1>
-          <span>Colectivo Utsil Koonol · Chetumal</span>
-        </div>
-      </a>
-
-      <nav class="nav-principal" aria-label="Navegación principal">
-        <a href="index.html">Tienda Preventa</a>
-        <a href="productor.html">Panel Productor</a>
-        <a href="trazabilidad.html?lote=LOTE-01">Trazabilidad QR</a>
-        <a href="admin.html" class="activo">Administración</a>
-      </nav>
-
-      <div class="acciones-header">
-        <button type="button" class="btn-canasta-header" onclick="exportarPedidosCSV()">
-          Exportar CSV
-        </button>
-        <button type="button" class="btn-hamburguesa" onclick="toggleMenuMovil()" aria-label="Abrir menú">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <line x1="3" y1="6" x2="21" y2="6"/>
-            <line x1="3" y1="12" x2="21" y2="12"/>
-            <line x1="3" y1="18" x2="21" y2="18"/>
-          </svg>
-        </button>
+<header class="encabezado" id="encabezado-principal">
+  <div class="encabezado-inner">
+    <a href="index.html" class="marca">
+      <div class="marca-icono">
+        <img src="img/logo-kuxaan.jpg" alt="Logo Kuxa'an" />
       </div>
-    </div>
+      <div class="marca-texto">
+        <h1>Kuxa'an</h1>
+        <span>Colectivo Utsil Koonol · Chetumal</span>
+      </div>
+    </a>
 
-    <nav class="menu-movil" id="menu-movil" aria-label="Menú móvil">
+    <nav class="nav-principal" aria-label="Navegación principal">
       <a href="index.html">Tienda Preventa</a>
       <a href="productor.html">Panel Productor</a>
       <a href="trazabilidad.html?lote=LOTE-01">Trazabilidad QR</a>
       <a href="admin.html" class="activo">Administración</a>
     </nav>
 
-    <div class="linea-progreso-scroll" id="linea-scroll"></div>
-  </header>
+    <div class="acciones-header">
+      <button type="button" class="btn-canasta-header" onclick="abrirManifiestoRuta()">
+        Manifiesto de Ruta
+      </button>
+      <button type="button" class="btn-hamburguesa" onclick="toggleMenuMovil()" aria-label="Abrir menú">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
 
-  <main class="contenedor">
-    <section class="hero-admin">
-      <div>
+  <nav class="menu-movil" id="menu-movil" aria-label="Menú móvil">
+    <a href="index.html">Tienda Preventa</a>
+    <a href="productor.html">Panel Productor</a>
+    <a href="trazabilidad.html?lote=LOTE-01">Trazabilidad QR</a>
+    <a href="admin.html" class="activo">Administración</a>
+  </nav>
+
+  <div class="linea-progreso-scroll" id="linea-scroll"></div>
+</header>
+
+<main class="contenedor">
+  <section class="hero-admin">
+    <div>
         <span class="status-infra-pill">
           <span class="punto-vivo"></span>
           Servidor Local Mini-PC + Respaldo UPS · 3 Tabletas QR en Chetumal
         </span>
-        <h2>Gestión de Inventario, Rutas y Corte 80 / 20</h2>
-        <p>
-          Supervisa las preventas de la ruta del viernes, valida entregas en comercios aliados y controla la sostenibilidad financiera del colectivo en tiempo real.
+      <h2>Gestión de Inventario, Rutas y Corte 80 / 20</h2>
+      <p>
+        Supervisa las preventas de la ruta del viernes, valida entregas en comercios aliados y controla la sostenibilidad financiera del colectivo en tiempo real.
+      </p>
+    </div>
+
+    <div class="acciones-hero-admin">
+      <button type="button" class="btn btn-miel" onclick="abrirManifiestoRuta()">Manifiesto de Ruta</button>
+      <button type="button" class="btn btn-cristal" onclick="exportarPedidosCSV()">Descargar corte CSV</button>
+    </div>
+  </section>
+
+  <section class="grid-kpis-admin">
+    <article class="kpi-admin destacado">
+      <div class="kpi-top">
+        <span class="kpi-label">Preventa ruta viernes</span>
+      </div>
+      <div class="kpi-num" id="kpi-preventa">$0</div>
+      <span class="kpi-pie" id="kpi-preventa-sub">Cargando avance...</span>
+    </article>
+
+    <article class="kpi-admin">
+      <div class="kpi-top">
+        <span class="kpi-label">Inventario disponible</span>
+      </div>
+      <div class="kpi-num" id="kpi-inventario-total">0</div>
+      <span class="kpi-pie" id="kpi-inventario-sub">0 lotes registrados</span>
+    </article>
+
+    <article class="kpi-admin alerta">
+      <div class="kpi-top">
+        <span class="kpi-label">Alertas de caducidad</span>
+      </div>
+      <div class="kpi-num" id="kpi-mermas-alerta">0</div>
+      <span class="kpi-pie" id="kpi-mermas-sub">0 bajas registradas</span>
+    </article>
+
+    <article class="kpi-admin">
+      <div class="kpi-top">
+        <span class="kpi-label">Entregas validadas QR</span>
+      </div>
+      <div class="kpi-num" id="kpi-entregas">0 / 0</div>
+      <span class="kpi-pie" id="kpi-entregas-sub">3 puntos de recolección</span>
+    </article>
+  </section>
+
+  <section class="layout-admin">
+    <div class="col-principal-admin">
+      <!-- Validación de entregas -->
+      <section class="panel-admin">
+        <div class="panel-admin-header">
+          <div>
+            <span class="seccion-eyebrow">Operación en comercios aliados</span>
+            <h3>Validación de entregas (Tabletas QR)</h3>
+          </div>
+          <button type="button" class="btn btn-qr btn-tabla" onclick="abrirManifiestoRuta()">
+            Ver Manifiesto de Ruta
+          </button>
+        </div>
+
+        <form class="barra-escaner-folio" onsubmit="escanearFolioEntrega(event)">
+          <input
+                  type="text"
+                  id="input-folio-qr"
+                  placeholder="Folio manual (ej. PED-101) o usa la cámara QR"
+                  aria-label="Folio de pedido a validar"
+          />
+          <button type="submit" class="btn btn-primario" style="padding: 0.55rem 1rem; font-size: 0.84rem;">
+            Confirmar folio
+          </button>
+          <button type="button" id="btn-toggle-camara" class="btn btn-camara-qr" onclick="toggleCamaraQr()">
+            Abrir cámara QR
+          </button>
+        </form>
+
+        <div class="visor-camara-wrap" id="visor-camara-qr">
+          <div id="lector-qr-video" class="lector-qr-caja"></div>
+          <p class="estado-camara-texto" id="estado-camara-qr">Preparando cámara de tableta...</p>
+        </div>
+
+        <div class="resultado-escaneo-banner" id="banner-ultimo-escaneo"></div>
+
+        <div class="filtros-puntos" id="filtros-puntos-admin"></div>
+        <div class="lista-pedidos-admin" id="lista-pedidos-admin"></div>
+      </section>
+
+      <!-- Inventario -->
+      <section class="panel-admin">
+        <div class="panel-admin-header">
+          <div>
+            <span class="seccion-eyebrow">Control de stock y frescura</span>
+            <h3>Inventario y trazabilidad por lote</h3>
+          </div>
+          <a href="productor.html" class="btn btn-qr btn-tabla">+ Ir a registro en campo</a>
+        </div>
+
+        <div class="tabla-scroll">
+          <table class="tabla-admin">
+            <thead>
+            <tr>
+              <th>Producto / Lote</th>
+              <th>Productor</th>
+              <th>Existencia</th>
+              <th>Caducidad</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody id="tbody-inventario-admin"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Mapa logístico -->
+      <section class="panel-admin">
+        <div class="panel-admin-header">
+          <div>
+            <span class="seccion-eyebrow">Georreferenciación · Othón P. Blanco</span>
+            <h3>Mapa de Ruta Semanal y Ahorro Ambiental</h3>
+          </div>
+          <div class="mapa-zoom-btns">
+            <button type="button" class="btn-mapa-vista" onclick="enfocarMapaKuxaan('mapa-logistico-admin', 'completa')">Ruta completa</button>
+            <button type="button" class="btn-mapa-vista" onclick="enfocarMapaKuxaan('mapa-logistico-admin', 'campo')">Comunidades ZAP</button>
+            <button type="button" class="btn-mapa-vista" onclick="enfocarMapaKuxaan('mapa-logistico-admin', 'chetumal')">3 puntos Chetumal</button>
+          </div>
+        </div>
+
+        <div class="mapa-kuxaan-wrap" style="margin-bottom: 0;">
+          <div class="mapa-leyenda" style="margin-bottom: 0.7rem;">
+            <span><i class="leyenda-dot origen"></i> Acopio rural (El Ingenio y Álvaro Obregón)</span>
+            <span><i class="leyenda-dot destino"></i> Puntos aliados en Chetumal (clic en pin para ver pedidos)</span>
+          </div>
+          <div id="mapa-logistico-admin" class="mapa-leaflet-caja mapa-alto"></div>
+          <div class="grid-impacto-mapa" id="impacto-mapa-admin"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Columna derecha fija -->
+    <aside class="col-lateral-admin">
+      <section class="caja-finanzas-oscura">
+        <span class="seccion-eyebrow" style="color: #f4c878;">Corte en vivo · Ruta activa</span>
+        <h3>Reparto transparente 80 / 20</h3>
+        <p class="sub-fin" id="fin-avance-meta">Avance respecto a la meta semanal</p>
+
+        <div class="barra-reparto" aria-label="80% productores, 20% colectivo">
+          <div class="seg-productor"></div>
+          <div class="seg-colectivo"></div>
+        </div>
+
+        <div class="fila-finanza">
+          <span>Ventas preventa de la semana</span>
+          <strong id="fin-total-ruta">$0.00 MXN</strong>
+        </div>
+        <div class="fila-finanza resaltado">
+          <span>Pago directo a productores (80%)</span>
+          <strong id="fin-productores">$0.00 MXN</strong>
+        </div>
+        <div class="fila-finanza colectivo">
+          <span>Ingreso operativo colectivo (20%)</span>
+          <strong id="fin-colectivo">$0.00 MXN</strong>
+        </div>
+      </section>
+
+      <section class="panel-admin">
+        <span class="seccion-eyebrow">Plan comercial · Año 1</span>
+        <h3 style="font-size: 1.15rem; color: var(--selva); margin-bottom: 0.25rem;">Sostenibilidad mensual</h3>
+        <p style="font-size: 0.8rem; color: var(--texto-suave);">
+          Con ventas meta de $25,400 MXN/mes, el 20% del colectivo ($5,080 MXN) cubre la operación y deja fondo de trabajo:
         </p>
+
+        <div class="lista-gastos">
+          <div class="gasto-row">
+            <span>Servicio Starlink (comunidades ZAP)</span>
+            <strong>$1,100 MXN</strong>
+          </div>
+          <div class="gasto-row">
+            <span>Gasolina (4 rutas semanales)</span>
+            <strong>$800 MXN</strong>
+          </div>
+          <div class="gasto-row">
+            <span>Dominio web y papelería</span>
+            <strong>$180 MXN</strong>
+          </div>
+          <div class="gasto-row total-gasto">
+            <span>Total gastos mensuales</span>
+            <span>$2,080 MXN</span>
+          </div>
+        </div>
+
+        <div class="caja-utilidad">
+          Fondo libre mensual para el colectivo (5 integrantes):
+          <strong>$3,000.00 MXN / mes</strong>
+        </div>
+      </section>
+
+      <section class="panel-admin">
+        <span class="seccion-eyebrow">Logística Chetumal</span>
+        <h3 style="font-size: 1.15rem; color: var(--selva); margin-bottom: 0.9rem;">Carga por punto de recolección</h3>
+        <div class="lista-puntos-stats" id="stats-puntos-chetumal"></div>
+      </section>
+    </aside>
+  </section>
+
+  <!-- Simulador financiero a ancho completo (fuera de las 2 columnas) -->
+  <section class="panel-admin" style="margin-top: 1.6rem;">
+    <div class="panel-admin-header">
+      <div>
+        <span class="seccion-eyebrow">Viabilidad financiera · Simulador en vivo</span>
+        <h3>Proyección Año 1 vs. Año 2 y Punto de Equilibrio</h3>
+      </div>
+      <div class="tabs-grafica" role="tablist" aria-label="Tipo de gráfica">
+        <button type="button" class="tab-grafica-btn activo" onclick="cambiarVistaGrafica('anual', this)">Año 1 vs. Año 2</button>
+        <button type="button" class="tab-grafica-btn" onclick="cambiarVistaGrafica('mensual', this)">Corte mensual 80/20</button>
+      </div>
+    </div>
+
+    <div class="escenarios-rapidos">
+      <button type="button" class="btn-escenario" onclick="aplicarEscenario('conservador', this)">Arranque conservador (6 prod.)</button>
+      <button type="button" class="btn-escenario activo" onclick="aplicarEscenario('meta1', this)">Meta Año 1 (10 prod.)</button>
+      <button type="button" class="btn-escenario" onclick="aplicarEscenario('crecimiento2', this)">Expansión Año 2 (15 prod.)</button>
+    </div>
+
+    <div class="grid-sliders-fin">
+      <div class="slider-bloque">
+        <label for="sim-productores">Productores activos <strong id="val-sim-productores">10 prod.</strong></label>
+        <input type="range" id="sim-productores" min="3" max="20" step="1" value="10" />
+        <div class="slider-escala"><span>3</span><span>10 (meta)</span><span>20</span></div>
       </div>
 
-      <div class="acciones-hero-admin">
-        <button type="button" class="btn btn-miel" onclick="window.print()">Imprimir hoja de ruta</button>
-        <button type="button" class="btn btn-cristal" onclick="exportarPedidosCSV()">Descargar corte CSV</button>
-      </div>
-    </section>
-
-    <section class="grid-kpis-admin">
-      <article class="kpi-admin destacado">
-        <div class="kpi-top">
-          <span class="kpi-label">Preventa ruta viernes</span>
-        </div>
-        <div class="kpi-num" id="kpi-preventa">$0</div>
-        <span class="kpi-pie" id="kpi-preventa-sub">Cargando avance...</span>
-      </article>
-
-      <article class="kpi-admin">
-        <div class="kpi-top">
-          <span class="kpi-label">Inventario disponible</span>
-        </div>
-        <div class="kpi-num" id="kpi-inventario-total">0</div>
-        <span class="kpi-pie" id="kpi-inventario-sub">0 lotes registrados</span>
-      </article>
-
-      <article class="kpi-admin alerta">
-        <div class="kpi-top">
-          <span class="kpi-label">Alertas de caducidad</span>
-        </div>
-        <div class="kpi-num" id="kpi-mermas-alerta">0</div>
-        <span class="kpi-pie" id="kpi-mermas-sub">0 bajas registradas</span>
-      </article>
-
-      <article class="kpi-admin">
-        <div class="kpi-top">
-          <span class="kpi-label">Entregas validadas QR</span>
-        </div>
-        <div class="kpi-num" id="kpi-entregas">0 / 0</div>
-        <span class="kpi-pie" id="kpi-entregas-sub">3 puntos de recolección</span>
-      </article>
-    </section>
-
-    <section class="layout-admin">
-      <div class="col-principal-admin">
-        <!-- Validación de entregas -->
-        <section class="panel-admin">
-          <div class="panel-admin-header">
-            <div>
-              <span class="seccion-eyebrow">Operación en comercios aliados</span>
-              <h3>Validación de entregas (Tabletas QR)</h3>
-            </div>
-          </div>
-
-          <form class="barra-escaner-folio" onsubmit="escanearFolioEntrega(event)">
-            <input
-              type="text"
-              id="input-folio-qr"
-              placeholder="Folio manual (ej. PED-101) o usa la cámara QR"
-              aria-label="Folio de pedido a validar"
-            />
-            <button type="submit" class="btn btn-primario" style="padding: 0.55rem 1rem; font-size: 0.84rem;">
-              Confirmar folio
-            </button>
-            <button type="button" id="btn-toggle-camara" class="btn btn-camara-qr" onclick="toggleCamaraQr()">
-              Abrir cámara QR
-            </button>
-          </form>
-
-          <div class="visor-camara-wrap" id="visor-camara-qr">
-            <div id="lector-qr-video" class="lector-qr-caja"></div>
-            <p class="estado-camara-texto" id="estado-camara-qr">Preparando cámara de tableta...</p>
-          </div>
-
-          <div class="resultado-escaneo-banner" id="banner-ultimo-escaneo"></div>
-
-          <div class="filtros-puntos" id="filtros-puntos-admin"></div>
-          <div class="lista-pedidos-admin" id="lista-pedidos-admin"></div>
-        </section>
-
-        <!-- Inventario -->
-        <section class="panel-admin">
-          <div class="panel-admin-header">
-            <div>
-              <span class="seccion-eyebrow">Control de stock y frescura</span>
-              <h3>Inventario y trazabilidad por lote</h3>
-            </div>
-            <a href="productor.html" class="btn btn-qr btn-tabla">+ Ir a registro en campo</a>
-          </div>
-
-          <div class="tabla-scroll">
-            <table class="tabla-admin">
-              <thead>
-                <tr>
-                  <th>Producto / Lote</th>
-                  <th>Productor</th>
-                  <th>Existencia</th>
-                  <th>Caducidad</th>
-                  <th>Estado</th>
-                  <th>Acciones</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-inventario-admin"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- Mapa logístico -->
-        <section class="panel-admin">
-          <div class="panel-admin-header">
-            <div>
-              <span class="seccion-eyebrow">Georreferenciación · Othón P. Blanco</span>
-              <h3>Mapa de Ruta Semanal y Ahorro Ambiental</h3>
-            </div>
-            <div class="mapa-zoom-btns">
-              <button type="button" class="btn-mapa-vista" onclick="enfocarMapaKuxaan('mapa-logistico-admin', 'completa')">Ruta completa</button>
-              <button type="button" class="btn-mapa-vista" onclick="enfocarMapaKuxaan('mapa-logistico-admin', 'campo')">Comunidades ZAP</button>
-              <button type="button" class="btn-mapa-vista" onclick="enfocarMapaKuxaan('mapa-logistico-admin', 'chetumal')">3 puntos Chetumal</button>
-            </div>
-          </div>
-
-          <div class="mapa-kuxaan-wrap" style="margin-bottom: 0;">
-            <div class="mapa-leyenda" style="margin-bottom: 0.7rem;">
-              <span><i class="leyenda-dot origen"></i> Acopio rural (El Ingenio y Álvaro Obregón)</span>
-              <span><i class="leyenda-dot destino"></i> Puntos aliados en Chetumal (clic en pin para ver pedidos)</span>
-            </div>
-            <div id="mapa-logistico-admin" class="mapa-leaflet-caja mapa-alto"></div>
-            <div class="grid-impacto-mapa" id="impacto-mapa-admin"></div>
-          </div>
-        </section>
+      <div class="slider-bloque">
+        <label for="sim-ticket">Venta prom. / productor / ruta <strong id="val-sim-ticket">$635</strong></label>
+        <input type="range" id="sim-ticket" min="300" max="1200" step="5" value="635" />
+        <div class="slider-escala"><span>$300</span><span>$635</span><span>$1,200</span></div>
       </div>
 
-      <!-- Columna derecha fija -->
-      <aside class="col-lateral-admin">
-        <section class="caja-finanzas-oscura">
-          <span class="seccion-eyebrow" style="color: #f4c878;">Corte en vivo · Ruta activa</span>
-          <h3>Reparto transparente 80 / 20</h3>
-          <p class="sub-fin" id="fin-avance-meta">Avance respecto a la meta semanal</p>
-
-          <div class="barra-reparto" aria-label="80% productores, 20% colectivo">
-            <div class="seg-productor"></div>
-            <div class="seg-colectivo"></div>
-          </div>
-
-          <div class="fila-finanza">
-            <span>Ventas preventa de la semana</span>
-            <strong id="fin-total-ruta">$0.00 MXN</strong>
-          </div>
-          <div class="fila-finanza resaltado">
-            <span>Pago directo a productores (80%)</span>
-            <strong id="fin-productores">$0.00 MXN</strong>
-          </div>
-          <div class="fila-finanza colectivo">
-            <span>Ingreso operativo colectivo (20%)</span>
-            <strong id="fin-colectivo">$0.00 MXN</strong>
-          </div>
-        </section>
-
-        <section class="panel-admin">
-          <span class="seccion-eyebrow">Plan comercial · Año 1</span>
-          <h3 style="font-size: 1.15rem; color: var(--selva); margin-bottom: 0.25rem;">Sostenibilidad mensual</h3>
-          <p style="font-size: 0.8rem; color: var(--texto-suave);">
-            Con ventas meta de $25,400 MXN/mes, el 20% del colectivo ($5,080 MXN) cubre la operación y deja fondo de trabajo:
-          </p>
-
-          <div class="lista-gastos">
-            <div class="gasto-row">
-              <span>Servicio Starlink (comunidades ZAP)</span>
-              <strong>$1,100 MXN</strong>
-            </div>
-            <div class="gasto-row">
-              <span>Gasolina (4 rutas semanales)</span>
-              <strong>$800 MXN</strong>
-            </div>
-            <div class="gasto-row">
-              <span>Dominio web y papelería</span>
-              <strong>$180 MXN</strong>
-            </div>
-            <div class="gasto-row total-gasto">
-              <span>Total gastos mensuales</span>
-              <span>$2,080 MXN</span>
-            </div>
-          </div>
-
-          <div class="caja-utilidad">
-            Fondo libre mensual para el colectivo (5 integrantes):
-            <strong>$3,000.00 MXN / mes</strong>
-          </div>
-        </section>
-
-        <section class="panel-admin">
-          <span class="seccion-eyebrow">Logística Chetumal</span>
-          <h3 style="font-size: 1.15rem; color: var(--selva); margin-bottom: 0.9rem;">Carga por punto de recolección</h3>
-          <div class="lista-puntos-stats" id="stats-puntos-chetumal"></div>
-        </section>
-      </aside>
-    </section>
-
-    <!-- Simulador financiero a ancho completo (fuera de las 2 columnas) -->
-    <section class="panel-admin" style="margin-top: 1.6rem;">
-      <div class="panel-admin-header">
-        <div>
-          <span class="seccion-eyebrow">Viabilidad financiera · Simulador en vivo</span>
-          <h3>Proyección Año 1 vs. Año 2 y Punto de Equilibrio</h3>
-        </div>
-        <div class="tabs-grafica" role="tablist" aria-label="Tipo de gráfica">
-          <button type="button" class="tab-grafica-btn activo" onclick="cambiarVistaGrafica('anual', this)">Año 1 vs. Año 2</button>
-          <button type="button" class="tab-grafica-btn" onclick="cambiarVistaGrafica('mensual', this)">Corte mensual 80/20</button>
-        </div>
+      <div class="slider-bloque">
+        <label for="sim-rutas">Rutas consolidadas / mes <strong id="val-sim-rutas">4 / mes</strong></label>
+        <input type="range" id="sim-rutas" min="2" max="6" step="1" value="4" />
+        <div class="slider-escala"><span>2</span><span>4 (viernes)</span><span>6</span></div>
       </div>
+    </div>
 
-      <div class="escenarios-rapidos">
-        <button type="button" class="btn-escenario" onclick="aplicarEscenario('conservador', this)">Arranque conservador (6 prod.)</button>
-        <button type="button" class="btn-escenario activo" onclick="aplicarEscenario('meta1', this)">Meta Año 1 (10 prod.)</button>
-        <button type="button" class="btn-escenario" onclick="aplicarEscenario('crecimiento2', this)">Expansión Año 2 (15 prod.)</button>
+    <div class="grid-resultados-sim">
+      <div class="sim-kpi">
+        <span>Ventas mensuales</span>
+        <strong id="sim-ventas-mes">$25,400</strong>
+        <small id="sim-ventas-sub">$6,350 por ruta semanal</small>
       </div>
-
-      <div class="grid-sliders-fin">
-        <div class="slider-bloque">
-          <label for="sim-productores">Productores activos <strong id="val-sim-productores">10 prod.</strong></label>
-          <input type="range" id="sim-productores" min="3" max="20" step="1" value="10" />
-          <div class="slider-escala"><span>3</span><span>10 (meta)</span><span>20</span></div>
-        </div>
-
-        <div class="slider-bloque">
-          <label for="sim-ticket">Venta prom. / productor / ruta <strong id="val-sim-ticket">$635</strong></label>
-          <input type="range" id="sim-ticket" min="300" max="1200" step="5" value="635" />
-          <div class="slider-escala"><span>$300</span><span>$635</span><span>$1,200</span></div>
-        </div>
-
-        <div class="slider-bloque">
-          <label for="sim-rutas">Rutas consolidadas / mes <strong id="val-sim-rutas">4 / mes</strong></label>
-          <input type="range" id="sim-rutas" min="2" max="6" step="1" value="4" />
-          <div class="slider-escala"><span>2</span><span>4 (viernes)</span><span>6</span></div>
-        </div>
+      <div class="sim-kpi">
+        <span>Pago productores (80%)</span>
+        <strong id="sim-pago-prod">$20,320</strong>
+        <small id="sim-pago-prod-sub">~$2,032 por productor/mes</small>
       </div>
-
-      <div class="grid-resultados-sim">
-        <div class="sim-kpi">
-          <span>Ventas mensuales</span>
-          <strong id="sim-ventas-mes">$25,400</strong>
-          <small id="sim-ventas-sub">$6,350 por ruta semanal</small>
-        </div>
-        <div class="sim-kpi">
-          <span>Pago productores (80%)</span>
-          <strong id="sim-pago-prod">$20,320</strong>
-          <small id="sim-pago-prod-sub">~$2,032 por productor/mes</small>
-        </div>
-        <div class="sim-kpi">
-          <span>Ingreso colectivo (20%)</span>
-          <strong id="sim-colectivo-20">$5,080</strong>
-          <small id="sim-gastos-sub">Gastos: $2,080</small>
-        </div>
-        <div class="sim-kpi positivo" id="sim-card-neto">
-          <span>Fondo neto mensual</span>
-          <strong id="sim-fondo-neto">$3,000</strong>
-          <small id="sim-fondo-sub">~$600 por integrante/mes</small>
-        </div>
+      <div class="sim-kpi">
+        <span>Ingreso colectivo (20%)</span>
+        <strong id="sim-colectivo-20">$5,080</strong>
+        <small id="sim-gastos-sub">Gastos: $2,080</small>
       </div>
-
-      <div class="banner-equilibrio" id="banner-equilibrio-sim"></div>
-
-      <div class="grafica-canvas-wrap">
-        <canvas id="grafica-proyeccion-kuxaan"></canvas>
+      <div class="sim-kpi positivo" id="sim-card-neto">
+        <span>Fondo neto mensual</span>
+        <strong id="sim-fondo-neto">$3,000</strong>
+        <small id="sim-fondo-sub">~$600 por integrante/mes</small>
       </div>
+    </div>
 
-      <div class="resumen-anual-tira">
-        <div class="anual-card">
-          <span>Proyección acumulada Año 1 (10 meses op.)</span>
-          <strong id="sim-total-ano1">$254,000 MXN</strong>
-        </div>
-        <div class="anual-card">
-          <span>Proyección acumulada Año 2 (12 meses)</span>
-          <strong id="sim-total-ano2">$435,000 MXN</strong>
-        </div>
+    <div class="banner-equilibrio" id="banner-equilibrio-sim"></div>
+
+    <div class="grafica-canvas-wrap">
+      <canvas id="grafica-proyeccion-kuxaan"></canvas>
+    </div>
+
+    <div class="resumen-anual-tira">
+      <div class="anual-card">
+        <span>Proyección acumulada Año 1 (10 meses op.)</span>
+        <strong id="sim-total-ano1">$254,000 MXN</strong>
       </div>
-    </section>
-  </main>
+      <div class="anual-card">
+        <span>Proyección acumulada Año 2 (12 meses)</span>
+        <strong id="sim-total-ano2">$435,000 MXN</strong>
+      </div>
+    </div>
+  </section>
+</main>
 
-  <footer class="pie-pagina">
-    <div><strong>Kuxa'an · Colectivo Utsil Koonol</strong> — Administración y Rendición de Cuentas · Othón P. Blanco, Quintana Roo.</div>
-    <button type="button" onclick="reiniciarDemo()" class="link-demo-reset">Restablecer datos de demostración</button>
-  </footer>
+<footer class="pie-pagina">
+  <div><strong>Kuxa'an · Colectivo Utsil Koonol</strong> — Administración y Rendición de Cuentas · Othón P. Blanco, Quintana Roo.</div>
+  <button type="button" onclick="reiniciarDemo()" class="link-demo-reset">Restablecer datos de demostración</button>
+</footer>
 
-  <div id="toast-aviso" class="toast" role="status" aria-live="polite"></div>
+<div id="toast-aviso" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/mapa-ruta.js"></script>
-  <script src="js/admin.js"></script>
-  <script src="js/roles-demo.js"></script>
-  <script src="js/finanzas-admin.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/mapa-ruta.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/roles-demo.js"></script>
+<script src="js/finanzas-admin.js"></script>
+<script src="js/auth-demo.js"></script>
 </body>
 </html>
