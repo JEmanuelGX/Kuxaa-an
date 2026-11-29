@@ -1,5 +1,5 @@
-const CACHE_ESTATICO = 'kuxaan-static-v9';
-const CACHE_DINAMICO = 'kuxaan-runtime-v9';
+const CACHE_ESTATICO = 'kuxaan-static-v10';
+const CACHE_DINAMICO = 'kuxaan-runtime-v10';
 
 const RECURSOS_LOCALES = [
     './',

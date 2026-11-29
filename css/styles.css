@@ -1725,13 +1725,16 @@ h1, h2, h3, h4, .fuente-editorial {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
+.punto-vivo {
+  animation: pulsoVivo 2.4s ease-in-out infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .punto-vivo,
+  [class*="pulso"] {
+    animation: none !important;
+  }
+}
 /* ================= MAPA GEOGRÁFICO REAL (LEAFLET) ================= */
 .mapa-kuxaan-wrap {
   margin-bottom: 1.25rem;
@@ -2642,4 +2645,18 @@ body.trazabilidad-solo-lectura .tarjeta-etiqueta-wrap {
     font-size: 0.8rem !important;
     margin: 10px 12px !important;
   }
+}
+/* Ritmo pausado para indicadores vivos y tarjetas */
+.punto-vivo,
+.pulso,
+[class*="pulso"],
+[class*="dot"] {
+  animation-duration: 2.2s !important;
+  animation-timing-function: ease-in-out !important;
+}
+
+.tarjeta-producto,
+.btn,
+.card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.2s ease !important;
 }

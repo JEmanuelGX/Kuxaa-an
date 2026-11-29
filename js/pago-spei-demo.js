@@ -1,4 +1,4 @@
-const CLAVE_PAGOS_KUXAAN = 'kuxaan_pagos_spei_v4';
+const CLAVE_PAGOS_KUXAAN = 'kuxaan_pagos_spei_v5';
 
 const DATOS_CUENTA_COLECTIVO = {
     titular: 'Colectivo Utsil Koonol · Fondo Productores',
@@ -22,7 +22,7 @@ const FOLIOS_INICIALES_SPEI = {
         cliente: 'Carlos Méndez',
         metodo: 'Depósito en corresponsal',
         claveRastreo: 'DEP-849201',
-        estado: 'en_revision',
+        estado: 'procesado',
         horaCaptura: 'Jue 15:10',
         horaValidacion: null
     },
@@ -31,7 +31,7 @@ const FOLIOS_INICIALES_SPEI = {
         cliente: 'Ana Laura Ruiz',
         metodo: 'Transferencia SPEI',
         claveRastreo: '',
-        estado: 'sin_referencia',
+        estado: 'pendiente_referencia',
         horaCaptura: null,
         horaValidacion: null
     }
@@ -69,7 +69,7 @@ function asegurarRegistroPedido(folio) {
             cliente: inputNombre || 'Consumidor Local',
             metodo: metodoPagoSeleccionado,
             claveRastreo: inputRefCanasta || '',
-            estado: inputRefCanasta ? 'en_revision' : 'sin_referencia',
+            estado: inputRefCanasta ? 'procesado' : 'pendiente_referencia',
             horaCaptura: inputRefCanasta
                 ? new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })
                 : null,
@@ -161,14 +161,14 @@ function seleccionarMetodoPagoKuxaan(tipo) {
           ${DATOS_CUENTA_COLECTIVO.tarjetaCorresponsal}
         </div>
         <div style="font-size:0.72rem; color:#374151; margin-top:3px;">
-          Captura tu folio de ticket para validación antes del <strong>Jueves 6:00 PM</strong>
+          Registra tu referencia; pasará a estado <strong>Procesado</strong> hasta validación de Admin.
         </div>
       `;
         }
     }
 }
 
-/* ================= 1. CANASTA Y CAPTURA DE REFERENCIA EN TIENDA ================= */
+/* ================= 1. CANASTA Y CAPTURA DE REFERENCIA (CLIENTE) ================= */
 function inyectarBloquePagoEnCanasta() {
     const inputNombre = document.getElementById('cliente-nombre');
     if (!inputNombre || document.getElementById('bloque-pago-spei-kuxaan')) return;
@@ -208,12 +208,12 @@ function inyectarBloquePagoEnCanasta() {
 
     <div>
       <label for="input-referencia-canasta" style="display:block; font-size:0.73rem; font-weight:700; color:#153120; margin-bottom:3px;">
-        Clave de rastreo SPEI / Referencia de pago:
+        Referencia / Clave de rastreo de tu pago:
       </label>
-      <input type="text" id="input-referencia-canasta" placeholder="Ej. 202611284001482910 (opcional ahora)"
+      <input type="text" id="input-referencia-canasta" placeholder="Ej. 202611284001482910"
              style="width:100%; box-sizing:border-box; padding:7px 9px; border:1px solid #86efac; border-radius:8px; font-family:monospace; font-size:0.78rem; background:#ffffff;" />
       <span style="display:block; font-size:0.69rem; color:#4b5563; margin-top:3px;">
-        Administración validará tu referencia antes del cierre del jueves 6:00 PM.
+        Al registrar tu referencia, el pedido queda en estado <strong>Procesado</strong> hasta que Administración lo valide.
       </span>
     </div>
   `;
@@ -227,37 +227,37 @@ function renderizarContenidoTarjetaCliente(infoPago, forzarEdicion = false) {
         return `
       <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:10px 12px; text-align:left;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:4px;">
-          <span style="font-size:0.78rem; font-weight:700; color:#166534;">✅ Pago Validado por Administración</span>
+          <span style="font-size:0.78rem; font-weight:700; color:#166534;">✅ Validado por Administración</span>
           <span style="font-size:0.7rem; color:#15803d; font-weight:600;">${infoPago.horaValidacion || 'Confirmado'}</span>
         </div>
         <div style="font-size:0.74rem; color:#1f2937; line-height:1.45;">
           <div>Método: <strong>${infoPago.metodo}</strong> (0% comisión)</div>
           <div>Referencia verificada: <span style="font-family:monospace; font-weight:700; word-break:break-all;">${infoPago.claveRastreo}</span></div>
           <div style="margin-top:3px; color:#2d6a4f;">
-            80% asegurado al productor · QR autorizado para entrega el viernes sin cobro en tienda.
+            80% asegurado al productor · QR habilitado para entrega el viernes sin cobro en tienda.
           </div>
         </div>
       </div>
     `;
     }
 
-    if (infoPago.estado === 'en_revision' && !forzarEdicion) {
+    if (infoPago.estado === 'procesado' && !forzarEdicion) {
         return `
       <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:10px 12px; text-align:left;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:4px;">
-          <span style="font-size:0.78rem; font-weight:700; color:#1e40af;">🔎 Referencia enviada · En validación por Admin</span>
+          <span style="font-size:0.78rem; font-weight:700; color:#1e40af;">🔵 Estado: Procesado · Pendiente de validación</span>
           <span style="font-size:0.68rem; background:#dbeafe; color:#1e40af; padding:2px 6px; border-radius:6px; font-weight:700;">
-            ${infoPago.horaCaptura || 'Recibida'}
+            ${infoPago.horaCaptura || 'Registrado'}
           </span>
         </div>
         <div style="font-size:0.74rem; color:#1f2937; line-height:1.45;">
-          <div>Referencia registrada: <span style="font-family:monospace; font-weight:700; color:#153120; word-break:break-all;">${infoPago.claveRastreo}</span></div>
+          <div>Referencia capturada: <span style="font-family:monospace; font-weight:700; color:#153120; word-break:break-all;">${infoPago.claveRastreo}</span></div>
           <div style="color:#4b5563; margin-top:2px;">
-            El administrador del colectivo confirmará tu depósito en cuenta antes del corte del jueves 6:00 PM.
+            Tu pago está <strong>Procesado</strong>. Administración lo validará en cuenta antes del cierre del jueves 6:00 PM.
           </div>
           <button type="button" onclick="habilitarEdicionReferenciaCliente('${infoPago.folio}')"
                   style="margin-top:6px; border:none; background:none; color:#1d4ed8; text-decoration:underline; font-size:0.72rem; font-weight:600; cursor:pointer; padding:0;">
-            Corregir referencia
+            Editar referencia
           </button>
         </div>
       </div>
@@ -267,12 +267,12 @@ function renderizarContenidoTarjetaCliente(infoPago, forzarEdicion = false) {
     return `
     <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:10px 12px; text-align:left;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:6px;">
-        <span style="font-size:0.78rem; font-weight:700; color:#92400e;">⏳ Captura tu referencia de pago</span>
+        <span style="font-size:0.78rem; font-weight:700; color:#92400e;">⏳ Registra tu referencia de pago</span>
         <span style="font-size:0.68rem; background:#fef3c7; color:#92400e; padding:2px 6px; border-radius:6px; font-weight:700;">Corte Jue 6 PM</span>
       </div>
 
       <label for="input-rastreo-${infoPago.folio}" style="display:block; font-size:0.72rem; color:#4b5563; margin-bottom:3px;">
-        Ingresa la clave de rastreo SPEI o número de folio de tu depósito:
+        Captura la clave de rastreo SPEI o folio de depósito para pasar a <strong>Procesado</strong>:
       </label>
       <input type="text" id="input-rastreo-${infoPago.folio}" value="${infoPago.claveRastreo || ''}"
              placeholder="Ej. 202611284001993412"
@@ -280,7 +280,7 @@ function renderizarContenidoTarjetaCliente(infoPago, forzarEdicion = false) {
 
       <button type="button" onclick="capturarReferenciaClienteKuxaan('${infoPago.folio}')"
               style="width:100%; padding:8px 10px; border:none; border-radius:8px; background:#153120; color:#ffffff; font-size:0.78rem; font-weight:700; cursor:pointer;">
-        📤 Enviar referencia para validación de Admin
+        Registrar referencia (Marcar como Procesado)
       </button>
     </div>
   `;
@@ -299,7 +299,7 @@ function capturarReferenciaClienteKuxaan(folio) {
 
     if (!claveIngresada || claveIngresada.length < 5) {
         if (typeof mostrarToast === 'function') {
-            mostrarToast('Escribe una clave de rastreo o folio de depósito válido (mínimo 5 caracteres)');
+            mostrarToast('Ingresa una referencia válida de al menos 5 caracteres');
         }
         return;
     }
@@ -307,7 +307,7 @@ function capturarReferenciaClienteKuxaan(folio) {
     const registros = obtenerRegistroPagos();
     const actual = asegurarRegistroPedido(folio);
     actual.claveRastreo = claveIngresada;
-    actual.estado = 'en_revision';
+    actual.estado = 'procesado';
     actual.horaCaptura = new Date().toLocaleTimeString('es-MX', {
         hour: '2-digit',
         minute: '2-digit'
@@ -323,7 +323,7 @@ function capturarReferenciaClienteKuxaan(folio) {
     renderizarListaConciliacionAdmin();
 
     if (typeof mostrarToast === 'function') {
-        mostrarToast(`Referencia de ${folio} enviada a Administración para validación`);
+        mostrarToast(`Folio ${folio} en estado Procesado · Listo para validación de Admin`);
     }
 }
 
@@ -334,7 +334,7 @@ function validarPagoDesdeAdmin(folio, boton) {
 
     if (!actual.claveRastreo) {
         const manual = window.prompt(
-            `El cliente aún no registró referencia para ${folio}. Ingresa la referencia verificada en estado de cuenta:`,
+            `El cliente aún no registró referencia para ${folio}. Ingresa la referencia verificada:`,
             `SPEI-${Math.floor(100000 + Math.random() * 900000)}`
         );
         if (!manual || !manual.trim()) return;
@@ -362,7 +362,7 @@ function validarPagoDesdeAdmin(folio, boton) {
     });
 
     if (typeof mostrarToast === 'function') {
-        mostrarToast(`Pago de ${folio} validado por Administración`);
+        mostrarToast(`Folio ${folio} validado por Administración`);
     }
 }
 
@@ -459,7 +459,7 @@ function renderizarListaConciliacionAdmin() {
         `;
             }
 
-            if (item.estado === 'en_revision') {
+            if (item.estado === 'procesado') {
                 return `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px; background:#eff6ff; border:1px solid #93c5fd; border-radius:12px;">
             <div style="min-width:200px; flex:1;">
@@ -467,12 +467,12 @@ function renderizarListaConciliacionAdmin() {
                 <strong style="font-size:0.92rem; color:#153120;">${item.folio}</strong>
                 <span style="font-size:0.82rem; color:#374151;">· ${item.cliente}</span>
                 <span style="font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:999px; background:#dbeafe; color:#1e40af;">
-                  Referencia capturada por cliente
+                  Procesado · Por validar
                 </span>
               </div>
               <div style="font-size:0.76rem; color:#1f2937; margin-top:4px;">
-                Rastreo / Folio enviado: <span style="font-family:monospace; font-weight:700; color:#153120; word-break:break-all;">${item.claveRastreo}</span>
-                ${item.horaCaptura ? ` · Enviado ${item.horaCaptura}` : ''}
+                Referencia enviada por cliente: <span style="font-family:monospace; font-weight:700; color:#153120; word-break:break-all;">${item.claveRastreo}</span>
+                ${item.horaCaptura ? ` · Registrado ${item.horaCaptura}` : ''}
               </div>
             </div>
             <button type="button" onclick="validarPagoDesdeAdmin('${item.folio}', this)"
@@ -494,7 +494,7 @@ function renderizarListaConciliacionAdmin() {
               </span>
             </div>
             <div style="font-size:0.75rem; color:#4b5563; margin-top:4px;">
-              En espera de que el cliente capture su clave de rastreo SPEI o ticket de depósito.
+              En espera de que el cliente capture su referencia para pasar a estado Procesado.
             </div>
           </div>
           <button type="button" onclick="validarPagoDesdeAdmin('${item.folio}', this)"
@@ -529,7 +529,7 @@ function inyectarPanelConciliacionAdmin() {
           Conciliación de Pagos SPEI y Corresponsal
         </h2>
         <p style="margin:0; font-size:0.84rem; color:#4b5563;">
-          Valida las referencias de pago capturadas por los clientes antes de emitir el Manifiesto de Ruta del viernes.
+          Revisa los pedidos en estado <strong>Procesado</strong> y valida sus referencias de pago antes de generar el Manifiesto de Ruta.
         </p>
       </div>
       <span id="contador-conciliacion-spei"
@@ -549,14 +549,14 @@ document.addEventListener('DOMContentLoaded', () => {
     inyectarBloquePagoEnCanasta();
     inyectarPanelConciliacionAdmin();
 
-    let timeoutObservador = null;
+    let debounceObs = null;
     const observador = new MutationObserver(() => {
-        clearTimeout(timeoutObservador);
-        timeoutObservador = setTimeout(() => {
+        clearTimeout(debounceObs);
+        debounceObs = setTimeout(() => {
             inyectarBloquePagoEnCanasta();
             enriquecerComprobanteConPago();
             inyectarPanelConciliacionAdmin();
-        }, 120);
+        }, 150);
     });
 
     observador.observe(document.body, {
