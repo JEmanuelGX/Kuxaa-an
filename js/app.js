@@ -1024,7 +1024,16 @@ document.addEventListener('DOMContentLoaded', () => {
   renderizarCarrito();
   renderizarMisPedidos();
   actualizarCuentaRegresiva();
-  setInterval(actualizarCuentaRegresiva, 1000);
+  // En js/app.js y js/productor.js (dentro de la inicialización del reloj)
+  if (window.timerKuxaanActivo) {
+    clearInterval(window.timerKuxaanActivo);
+  }
+
+// Ejecuta una vez al instante para no esperar 1 segundo en blanco
+  if (typeof actualizarContadorPreventa === 'function') {
+    actualizarContadorPreventa();
+    window.timerKuxaanActivo = setInterval(actualizarContadorPreventa, 1000);
+  }
 
   // Sincronización en tiempo real entre pestañas (descuento -20% desde Admin o cosechas nuevas)
   window.addEventListener('storage', e => {
