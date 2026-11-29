@@ -2550,4 +2550,58 @@ body.trazabilidad-solo-lectura .tarjeta-etiqueta-wrap {
     animation: none;
     will-change: auto;
   }
+
+}
+
+/* ================= AJUSTES RESPONSIVOS MÓVIL ================= */
+@media (max-width: 768px) {
+  html,
+  body {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  /* Evita que los botones del header tapen el nombre y subtítulo */
+  #encabezado-principal .contenedor,
+  #encabezado-principal > div {
+    gap: 0.5rem !important;
+  }
+
+  #encabezado-principal a[href*="index"] {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  #encabezado-principal a[href*="index"] span,
+  #encabezado-principal a[href*="index"] small,
+  #encabezado-principal a[href*="index"] p {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Oculta el botón redundante del header en móvil (ya aparece en el hero y sección QR) */
+  #encabezado-principal button[onclick*="abrirManifiestoRuta"] {
+    display: none !important;
+  }
+
+  #btn-auth-demo-header {
+    padding: 0.38rem 0.6rem !important;
+    font-size: 0.75rem !important;
+  }
+
+  /* Ajuste del mapa y globos Leaflet en móvil */
+  .mapa-leaflet-caja {
+    height: 290px !important;
+  }
+
+  .leaflet-popup-content-wrapper {
+    max-width: 210px !important;
+  }
+
+  .leaflet-popup-content {
+    font-size: 0.8rem !important;
+    margin: 10px 12px !important;
+  }
 }

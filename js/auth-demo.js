@@ -5,7 +5,6 @@ const USUARIOS_DEMO_KUXAAN = {
         rol: 'cliente',
         etiquetaRol: 'Cliente',
         nombre: 'Sofía Martínez',
-        detalle: 'Chetumal · Consumidora',
         usuario: 'cliente@kuxaan.mx',
         clave: '1234',
         destino: 'index.html'
@@ -14,7 +13,6 @@ const USUARIOS_DEMO_KUXAAN = {
         rol: 'productor',
         etiquetaRol: 'Productor',
         nombre: 'Don Aurelio C.',
-        detalle: 'El Ingenio · Parcela ZAP',
         usuario: 'productor@kuxaan.mx',
         clave: '1234',
         destino: 'productor.html'
@@ -23,7 +21,6 @@ const USUARIOS_DEMO_KUXAAN = {
         rol: 'admin',
         etiquetaRol: 'Admin / Aliado',
         nombre: 'Utsil Koonol',
-        detalle: 'Coordinación y Punto Aliado',
         usuario: 'admin@kuxaan.mx',
         clave: '1234',
         destino: 'admin.html'
@@ -49,7 +46,11 @@ function cerrarSesionDemo() {
     try {
         localStorage.removeItem(CLAVE_SESION_KUXAAN);
     } catch (_) {}
-    window.location.href = 'index.html';
+    cerrarModalAuthDemo();
+    actualizarBotonAuthHeader();
+    if (typeof mostrarToast === 'function') {
+        mostrarToast('Sesión demo cerrada. Navegación libre activa.');
+    }
 }
 
 function iniciarSesionPorRol(rolKey, redirigir = true) {
@@ -70,7 +71,7 @@ function iniciarSesionPorRol(rolKey, redirigir = true) {
 
     aplicarDatosSesionEnVista();
     if (typeof mostrarToast === 'function') {
-        mostrarToast(`Sesión iniciada como ${perfil.etiquetaRol}: ${perfil.nombre}`);
+        mostrarToast(`Sesión demo activa: ${perfil.etiquetaRol} (${perfil.nombre})`);
     }
 }
 
@@ -109,20 +110,21 @@ function asegurarModalAuthDemo() {
     if (document.getElementById('modal-auth-demo')) return;
 
     document.body.insertAdjacentHTML('beforeend', `
-    <div id="modal-auth-demo" role="dialog" aria-modal="true" aria-label="Acceso por rol Kuxa'an"
+    <div id="modal-auth-demo" role="dialog" aria-modal="true" aria-label="Acceso demo Kuxa'an"
+         onclick="if(event.target===this) cerrarModalAuthDemo();"
          style="display:none; position:fixed; inset:0; background:rgba(15,29,20,0.68); z-index:10000; align-items:center; justify-content:center; padding:16px;">
       <div style="background:#ffffff; border-radius:18px; max-width:460px; width:100%; padding:24px; box-shadow:0 24px 48px rgba(0,0,0,0.28); border:1px solid #d1fae5; position:relative;">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px;">
           <div>
-            <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#2d6a4f;">Control de Acceso · Modo Demo</span>
-            <h3 style="margin:2px 0 0; font-size:1.3rem; color:#153120;">Ingresar a Kuxa'an</h3>
+            <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#2d6a4f;">Acceso Opcional · Solo Demostración</span>
+            <h3 style="margin:2px 0 0; font-size:1.3rem; color:#153120;">Iniciar sesión en Kuxa'an</h3>
           </div>
-          <button type="button" id="btn-cerrar-auth-demo" onclick="cerrarModalAuthDemo()"
+          <button type="button" onclick="cerrarModalAuthDemo()" aria-label="Cerrar"
                   style="border:none; background:#f3f4f6; border-radius:8px; padding:6px 10px; cursor:pointer; font-weight:700; color:#111827;">✕</button>
         </div>
 
         <p style="font-size:0.84rem; color:#4b5563; margin:0 0 12px;">
-          Selecciona un perfil estático para demostración en 1 clic o ingresa sus credenciales:
+          El flujo es libre; usa este panel únicamente si deseas simular el inicio de sesión de un perfil:
         </p>
 
         <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:14px;">
@@ -145,7 +147,7 @@ function asegurarModalAuthDemo() {
 
         <form onsubmit="procesarLoginFormulario(event)" style="display:grid; gap:10px;">
           <div>
-            <label for="auth-demo-user" style="display:block; font-size:0.78rem; font-weight:600; color:#1f2937; margin-bottom:3px;">Usuario institucional o correo</label>
+            <label for="auth-demo-user" style="display:block; font-size:0.78rem; font-weight:600; color:#1f2937; margin-bottom:3px;">Usuario o correo</label>
             <input id="auth-demo-user" type="text" value="cliente@kuxaan.mx" required
                    style="width:100%; box-sizing:border-box; padding:9px 11px; border:1px solid #d1d5db; border-radius:9px; font-size:0.88rem;" />
           </div>
@@ -155,11 +157,14 @@ function asegurarModalAuthDemo() {
                    style="width:100%; box-sizing:border-box; padding:9px 11px; border:1px solid #d1d5db; border-radius:9px; font-size:0.88rem;" />
           </div>
 
-          <div style="display:flex; gap:6px; flex-wrap:wrap; font-size:0.72rem; color:#4b5563;">
-            <span>Rellenar datos:</span>
-            <button type="button" onclick="autocompletarCredenciales('cliente')" style="border:none; background:none; color:#2d6a4f; text-decoration:underline; cursor:pointer; padding:0;">Cliente</button>·
-            <button type="button" onclick="autocompletarCredenciales('productor')" style="border:none; background:none; color:#2d6a4f; text-decoration:underline; cursor:pointer; padding:0;">Productor</button>·
-            <button type="button" onclick="autocompletarCredenciales('admin')" style="border:none; background:none; color:#2d6a4f; text-decoration:underline; cursor:pointer; padding:0;">Admin</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.72rem; color:#4b5563;">
+            <div>
+              <span>Rellenar: </span>
+              <button type="button" onclick="autocompletarCredenciales('cliente')" style="border:none; background:none; color:#2d6a4f; text-decoration:underline; cursor:pointer; padding:0;">Cliente</button> ·
+              <button type="button" onclick="autocompletarCredenciales('productor')" style="border:none; background:none; color:#2d6a4f; text-decoration:underline; cursor:pointer; padding:0;">Productor</button> ·
+              <button type="button" onclick="autocompletarCredenciales('admin')" style="border:none; background:none; color:#2d6a4f; text-decoration:underline; cursor:pointer; padding:0;">Admin</button>
+            </div>
+            <button type="button" onclick="cerrarSesionDemo()" style="border:none; background:none; color:#991b1b; text-decoration:underline; cursor:pointer; padding:0;">Cerrar sesión</button>
           </div>
 
           <p id="auth-demo-error" style="display:none; margin:0; font-size:0.78rem; color:#b91c1c; background:#fef2f2; padding:7px 10px; border-radius:8px;"></p>
@@ -173,13 +178,10 @@ function asegurarModalAuthDemo() {
   `);
 }
 
-function abrirModalAuthDemo(rolSugerido, bloquearCierre = false) {
+function abrirModalAuthDemo(rolSugerido) {
     asegurarModalAuthDemo();
     if (rolSugerido) autocompletarCredenciales(rolSugerido);
-
     const modal = document.getElementById('modal-auth-demo');
-    const btnCerrar = document.getElementById('btn-cerrar-auth-demo');
-    if (btnCerrar) btnCerrar.style.display = bloquearCierre ? 'none' : 'inline-block';
     if (modal) modal.style.display = 'flex';
 }
 
@@ -192,7 +194,6 @@ function actualizarBotonAuthHeader() {
     const sesion = obtenerSesionDemo();
     const textoBtn = sesion ? `${sesion.etiquetaRol}: ${sesion.nombre.split(' ')[0]}` : 'Iniciar sesión';
 
-    // Botón en barra superior
     let btnHeader = document.getElementById('btn-auth-demo-header');
     if (!btnHeader) {
         const header = document.getElementById('encabezado-principal');
@@ -213,10 +214,9 @@ function actualizarBotonAuthHeader() {
 
     if (btnHeader) {
         btnHeader.textContent = sesion ? `👤 ${textoBtn}` : '🔐 Iniciar sesión';
-        btnHeader.onclick = () => abrirModalAuthDemo(sesion?.rol || 'cliente', false);
+        btnHeader.onclick = () => abrirModalAuthDemo(sesion?.rol || 'cliente');
     }
 
-    // Enlace en menú móvil
     const menuMovil = document.getElementById('menu-movil');
     if (menuMovil && !document.getElementById('btn-auth-demo-movil')) {
         const btnMovil = document.createElement('button');
@@ -224,29 +224,19 @@ function actualizarBotonAuthHeader() {
         btnMovil.type = 'button';
         btnMovil.className = 'btn btn-qr';
         btnMovil.style.cssText = 'width:100%; margin-top:8px;';
-        btnMovil.textContent = sesion ? `👤 ${textoBtn} (Cambiar rol)` : '🔐 Iniciar sesión';
-        btnMovil.onclick = () => abrirModalAuthDemo(sesion?.rol || 'cliente', false);
+        btnMovil.textContent = sesion ? `👤 ${textoBtn}` : '🔐 Iniciar sesión';
+        btnMovil.onclick = () => abrirModalAuthDemo(sesion?.rol || 'cliente');
         menuMovil.appendChild(btnMovil);
     }
 }
 
 function aplicarDatosSesionEnVista() {
     const sesion = obtenerSesionDemo();
-    const pagina = window.location.pathname.split('/').pop() || 'index.html';
-
-    // Autocompleta nombre del cliente en la canasta si está vacío
     if (sesion?.rol === 'cliente') {
         const inputCliente = document.getElementById('cliente-nombre');
         if (inputCliente && !inputCliente.value.trim()) {
             inputCliente.value = sesion.nombre;
         }
-    }
-
-    // Protección suave de vistas privadas (Productor y Admin) con acceso en 1 clic
-    if (pagina === 'admin.html' && sesion?.rol !== 'admin') {
-        abrirModalAuthDemo('admin', true);
-    } else if (pagina === 'productor.html' && sesion?.rol !== 'productor' && sesion?.rol !== 'admin') {
-        abrirModalAuthDemo('productor', true);
     }
 }
 

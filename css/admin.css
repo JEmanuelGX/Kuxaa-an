@@ -878,3 +878,92 @@
     height: 250px;
   }
 }
+/* ================= TABLA INVENTARIO RESPONSIVA EN MÓVIL ================= */
+@media (max-width: 768px) {
+  .tabla-scroll {
+    overflow-x: visible !important;
+  }
+
+  .tabla-scroll table,
+  #tbody-inventario-admin,
+  #tbody-inventario-admin tr,
+  #tbody-inventario-admin td {
+    display: block;
+    width: 100%;
+  }
+
+  .tabla-scroll thead {
+    display: none;
+  }
+
+  #tbody-inventario-admin tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.85rem;
+    padding: 1rem 0.25rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  #tbody-inventario-admin td {
+    padding: 0 !important;
+    border: none !important;
+  }
+
+  /* Producto y lote */
+  #tbody-inventario-admin td:nth-child(1) {
+    width: 100%;
+  }
+
+  /* Productor y comunidad */
+  #tbody-inventario-admin td:nth-child(2) {
+    width: 100%;
+    font-size: 0.85rem;
+  }
+
+  /* Stock */
+  #tbody-inventario-admin td:nth-child(3) {
+    width: auto;
+    font-size: 0.85rem;
+  }
+  #tbody-inventario-admin td:nth-child(3)::before {
+    content: "Stock: ";
+    color: var(--texto-suave);
+    font-weight: 500;
+  }
+
+  /* Caducidad */
+  #tbody-inventario-admin td:nth-child(4) {
+    width: auto;
+    font-size: 0.85rem;
+  }
+  #tbody-inventario-admin td:nth-child(4)::before {
+    content: "Cad: ";
+    color: var(--texto-suave);
+    font-weight: 500;
+  }
+
+  /* Badge de estado */
+  #tbody-inventario-admin td:nth-child(5) {
+    width: auto;
+    margin-left: auto;
+  }
+
+  /* Botones Aplicar -20% y QR */
+  #tbody-inventario-admin td:nth-child(6) {
+    width: 100%;
+    margin-top: 0.35rem;
+  }
+
+  #tbody-inventario-admin .acciones-celda {
+    display: flex;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  #tbody-inventario-admin .acciones-celda .btn {
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+  }
+}
