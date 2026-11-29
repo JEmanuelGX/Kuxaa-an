@@ -1,4 +1,4 @@
-const CLAVE_PAGOS_KUXAAN = 'kuxaan_pagos_spei_v3';
+const CLAVE_PAGOS_KUXAAN = 'kuxaan_pagos_spei_v4';
 
 const DATOS_CUENTA_COLECTIVO = {
     titular: 'Colectivo Utsil Koonol · Fondo Productores',
@@ -13,7 +13,8 @@ const FOLIOS_INICIALES_SPEI = {
         cliente: 'Sofía Martínez',
         metodo: 'Transferencia SPEI',
         claveRastreo: '202611284001482910',
-        validado: true,
+        estado: 'validado',
+        horaCaptura: 'Jue 13:45',
         horaValidacion: 'Jue 14:20'
     },
     'PED-102': {
@@ -21,15 +22,17 @@ const FOLIOS_INICIALES_SPEI = {
         cliente: 'Carlos Méndez',
         metodo: 'Depósito en corresponsal',
         claveRastreo: 'DEP-849201',
-        validado: false,
+        estado: 'en_revision',
+        horaCaptura: 'Jue 15:10',
         horaValidacion: null
     },
     'PED-103': {
         folio: 'PED-103',
         cliente: 'Ana Laura Ruiz',
         metodo: 'Transferencia SPEI',
-        claveRastreo: '202611284001993412',
-        validado: false,
+        claveRastreo: '',
+        estado: 'sin_referencia',
+        horaCaptura: null,
         horaValidacion: null
     }
 };
@@ -55,19 +58,29 @@ function guardarTodosLosPagos(registros) {
     } catch (_) {}
 }
 
-function asegurarRegistroPedido(folio, clienteOpcional = '') {
+function asegurarRegistroPedido(folio) {
     const registros = obtenerRegistroPagos();
     if (!registros[folio]) {
-        const sufijo = Math.floor(100000000000 + Math.random() * 900000000000);
         const inputNombre = document.getElementById('cliente-nombre')?.value?.trim();
+        const inputRefCanasta = document.getElementById('input-referencia-canasta')?.value?.trim();
+
         registros[folio] = {
             folio,
-            cliente: clienteOpcional || inputNombre || 'Consumidor Local',
+            cliente: inputNombre || 'Consumidor Local',
             metodo: metodoPagoSeleccionado,
-            claveRastreo: `20261128${sufijo}`,
-            validado: false,
+            claveRastreo: inputRefCanasta || '',
+            estado: inputRefCanasta ? 'en_revision' : 'sin_referencia',
+            horaCaptura: inputRefCanasta
+                ? new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })
+                : null,
             horaValidacion: null
         };
+
+        if (inputRefCanasta) {
+            const campo = document.getElementById('input-referencia-canasta');
+            if (campo) campo.value = '';
+        }
+
         guardarTodosLosPagos(registros);
     }
     return registros[folio];
@@ -148,14 +161,14 @@ function seleccionarMetodoPagoKuxaan(tipo) {
           ${DATOS_CUENTA_COLECTIVO.tarjetaCorresponsal}
         </div>
         <div style="font-size:0.72rem; color:#374151; margin-top:3px;">
-          Conciliación en panel antes del corte: <strong>Jueves 6:00 PM</strong>
+          Captura tu folio de ticket para validación antes del <strong>Jueves 6:00 PM</strong>
         </div>
       `;
         }
     }
 }
 
-/* ================= 1. CANASTA Y VALIDACIÓN CEP EN TIENDA (index.html) ================= */
+/* ================= 1. CANASTA Y CAPTURA DE REFERENCIA EN TIENDA ================= */
 function inyectarBloquePagoEnCanasta() {
     const inputNombre = document.getElementById('cliente-nombre');
     if (!inputNombre || document.getElementById('bloque-pago-spei-kuxaan')) return;
@@ -171,7 +184,7 @@ function inyectarBloquePagoEnCanasta() {
     bloque.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
       <span style="font-size:0.75rem; font-weight:700; color:#153120; text-transform:uppercase; letter-spacing:0.04em;">
-        Pago Anticipado · CEP / STP
+        Pago Anticipado · Sin Pasarela
       </span>
       <span style="font-size:0.7rem; font-weight:700; background:#dcfce7; color:#166534; padding:2px 8px; border-radius:999px;">
         0% comisión bancaria
@@ -190,7 +203,18 @@ function inyectarBloquePagoEnCanasta() {
     </div>
 
     <div id="caja-datos-transferencia-kuxaan"
-         style="background:#ffffff; border:1px solid #d1fae5; border-radius:8px; padding:8px 10px;">
+         style="background:#ffffff; border:1px solid #d1fae5; border-radius:8px; padding:8px 10px; margin-bottom:8px;">
+    </div>
+
+    <div>
+      <label for="input-referencia-canasta" style="display:block; font-size:0.73rem; font-weight:700; color:#153120; margin-bottom:3px;">
+        Clave de rastreo SPEI / Referencia de pago:
+      </label>
+      <input type="text" id="input-referencia-canasta" placeholder="Ej. 202611284001482910 (opcional ahora)"
+             style="width:100%; box-sizing:border-box; padding:7px 9px; border:1px solid #86efac; border-radius:8px; font-family:monospace; font-size:0.78rem; background:#ffffff;" />
+      <span style="display:block; font-size:0.69rem; color:#4b5563; margin-top:3px;">
+        Administración validará tu referencia antes del cierre del jueves 6:00 PM.
+      </span>
     </div>
   `;
 
@@ -198,20 +222,43 @@ function inyectarBloquePagoEnCanasta() {
     seleccionarMetodoPagoKuxaan('spei');
 }
 
-function renderizarContenidoTarjetaPago(infoPago) {
-    if (infoPago.validado) {
+function renderizarContenidoTarjetaCliente(infoPago, forzarEdicion = false) {
+    if (infoPago.estado === 'validado' && !forzarEdicion) {
         return `
       <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:10px 12px; text-align:left;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:4px;">
-          <span style="font-size:0.78rem; font-weight:700; color:#166534;">✅ Pago Validado · CEP Banxico / STP</span>
-          <span style="font-size:0.7rem; color:#15803d; font-weight:600;">${infoPago.horaValidacion || 'Conciliado'}</span>
+          <span style="font-size:0.78rem; font-weight:700; color:#166534;">✅ Pago Validado por Administración</span>
+          <span style="font-size:0.7rem; color:#15803d; font-weight:600;">${infoPago.horaValidacion || 'Confirmado'}</span>
         </div>
         <div style="font-size:0.74rem; color:#1f2937; line-height:1.45;">
           <div>Método: <strong>${infoPago.metodo}</strong> (0% comisión)</div>
-          <div>Clave de rastreo: <span style="font-family:monospace; font-weight:700;">${infoPago.claveRastreo}</span></div>
+          <div>Referencia verificada: <span style="font-family:monospace; font-weight:700; word-break:break-all;">${infoPago.claveRastreo}</span></div>
           <div style="margin-top:3px; color:#2d6a4f;">
-            80% asegurado al productor · QR habilitado para entrega el viernes sin efectivo en tienda.
+            80% asegurado al productor · QR autorizado para entrega el viernes sin cobro en tienda.
           </div>
+        </div>
+      </div>
+    `;
+    }
+
+    if (infoPago.estado === 'en_revision' && !forzarEdicion) {
+        return `
+      <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:10px 12px; text-align:left;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:4px;">
+          <span style="font-size:0.78rem; font-weight:700; color:#1e40af;">🔎 Referencia enviada · En validación por Admin</span>
+          <span style="font-size:0.68rem; background:#dbeafe; color:#1e40af; padding:2px 6px; border-radius:6px; font-weight:700;">
+            ${infoPago.horaCaptura || 'Recibida'}
+          </span>
+        </div>
+        <div style="font-size:0.74rem; color:#1f2937; line-height:1.45;">
+          <div>Referencia registrada: <span style="font-family:monospace; font-weight:700; color:#153120; word-break:break-all;">${infoPago.claveRastreo}</span></div>
+          <div style="color:#4b5563; margin-top:2px;">
+            El administrador del colectivo confirmará tu depósito en cuenta antes del corte del jueves 6:00 PM.
+          </div>
+          <button type="button" onclick="habilitarEdicionReferenciaCliente('${infoPago.folio}')"
+                  style="margin-top:6px; border:none; background:none; color:#1d4ed8; text-decoration:underline; font-size:0.72rem; font-weight:600; cursor:pointer; padding:0;">
+            Corregir referencia
+          </button>
         </div>
       </div>
     `;
@@ -220,67 +267,107 @@ function renderizarContenidoTarjetaPago(infoPago) {
     return `
     <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:10px 12px; text-align:left;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:6px;">
-        <span style="font-size:0.78rem; font-weight:700; color:#92400e;">⏳ Pendiente de validar transferencia</span>
+        <span style="font-size:0.78rem; font-weight:700; color:#92400e;">⏳ Captura tu referencia de pago</span>
         <span style="font-size:0.68rem; background:#fef3c7; color:#92400e; padding:2px 6px; border-radius:6px; font-weight:700;">Corte Jue 6 PM</span>
       </div>
 
-      <label style="display:block; font-size:0.72rem; color:#4b5563; margin-bottom:3px;">
-        Clave de rastreo SPEI (CEP Banxico / STP) o referencia:
+      <label for="input-rastreo-${infoPago.folio}" style="display:block; font-size:0.72rem; color:#4b5563; margin-bottom:3px;">
+        Ingresa la clave de rastreo SPEI o número de folio de tu depósito:
       </label>
-      <input type="text" id="input-rastreo-${infoPago.folio}" value="${infoPago.claveRastreo}"
-             style="width:100%; box-sizing:border-box; padding:6px 8px; border:1px solid #d1d5db; border-radius:7px; font-family:monospace; font-size:0.78rem; margin-bottom:8px; background:#ffffff;" />
+      <input type="text" id="input-rastreo-${infoPago.folio}" value="${infoPago.claveRastreo || ''}"
+             placeholder="Ej. 202611284001993412"
+             style="width:100%; box-sizing:border-box; padding:7px 9px; border:1px solid #d1d5db; border-radius:7px; font-family:monospace; font-size:0.78rem; margin-bottom:8px; background:#ffffff;" />
 
-      <button type="button" onclick="simularValidacionPagoKuxaan('${infoPago.folio}', this)"
+      <button type="button" onclick="capturarReferenciaClienteKuxaan('${infoPago.folio}')"
               style="width:100%; padding:8px 10px; border:none; border-radius:8px; background:#153120; color:#ffffff; font-size:0.78rem; font-weight:700; cursor:pointer;">
-        🔍 Verificar Clave de Rastreo (Simular CEP)
+        📤 Enviar referencia para validación de Admin
       </button>
     </div>
   `;
 }
 
-function simularValidacionPagoKuxaan(folio, boton) {
+function habilitarEdicionReferenciaCliente(folio) {
+    const infoPago = asegurarRegistroPedido(folio);
+    document.querySelectorAll(`.sello-pago-kuxaan[data-folio="${folio}"]`).forEach(caja => {
+        caja.innerHTML = renderizarContenidoTarjetaCliente(infoPago, true);
+    });
+}
+
+function capturarReferenciaClienteKuxaan(folio) {
     const inputRastreo = document.getElementById(`input-rastreo-${folio}`);
-    const registros = obtenerRegistroPagos();
-    const actual = asegurarRegistroPedido(folio);
-    const claveIngresada = inputRastreo ? inputRastreo.value.trim() : actual.claveRastreo;
+    const claveIngresada = (inputRastreo?.value || '').trim();
 
     if (!claveIngresada || claveIngresada.length < 5) {
         if (typeof mostrarToast === 'function') {
-            mostrarToast('Ingresa una clave de rastreo o referencia válida');
+            mostrarToast('Escribe una clave de rastreo o folio de depósito válido (mínimo 5 caracteres)');
         }
         return;
     }
 
-    if (boton) {
-        boton.disabled = true;
-        boton.style.opacity = '0.8';
-        boton.textContent = '⏳ Verificando CEP Banxico / STP...';
+    const registros = obtenerRegistroPagos();
+    const actual = asegurarRegistroPedido(folio);
+    actual.claveRastreo = claveIngresada;
+    actual.estado = 'en_revision';
+    actual.horaCaptura = new Date().toLocaleTimeString('es-MX', {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+
+    registros[folio] = actual;
+    guardarTodosLosPagos(registros);
+
+    document.querySelectorAll(`.sello-pago-kuxaan[data-folio="${folio}"]`).forEach(caja => {
+        caja.innerHTML = renderizarContenidoTarjetaCliente(actual, false);
+    });
+
+    renderizarListaConciliacionAdmin();
+
+    if (typeof mostrarToast === 'function') {
+        mostrarToast(`Referencia de ${folio} enviada a Administración para validación`);
+    }
+}
+
+/* ================= 2. VALIDACIÓN EXCLUSIVA DEL ADMINISTRADOR ================= */
+function validarPagoDesdeAdmin(folio, boton) {
+    const registros = obtenerRegistroPagos();
+    const actual = asegurarRegistroPedido(folio);
+
+    if (!actual.claveRastreo) {
+        const manual = window.prompt(
+            `El cliente aún no registró referencia para ${folio}. Ingresa la referencia verificada en estado de cuenta:`,
+            `SPEI-${Math.floor(100000 + Math.random() * 900000)}`
+        );
+        if (!manual || !manual.trim()) return;
+        actual.claveRastreo = manual.trim();
     }
 
-    setTimeout(() => {
-        actual.claveRastreo = claveIngresada;
-        actual.validado = true;
-        actual.horaValidacion = new Date().toLocaleTimeString('es-MX', {
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-        registros[folio] = actual;
-        guardarTodosLosPagos(registros);
+    if (boton) {
+        boton.disabled = true;
+        boton.textContent = 'Validando...';
+    }
 
-        document.querySelectorAll(`.sello-pago-kuxaan[data-folio="${folio}"]`).forEach(caja => {
-            caja.innerHTML = renderizarContenidoTarjetaPago(actual);
-        });
+    actual.estado = 'validado';
+    actual.horaValidacion = new Date().toLocaleTimeString('es-MX', {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
 
-        renderizarListaConciliacionAdmin();
+    registros[folio] = actual;
+    guardarTodosLosPagos(registros);
 
-        if (typeof mostrarToast === 'function') {
-            mostrarToast(`Pago del folio ${folio} conciliado (CEP verificado)`);
-        }
-    }, 900);
+    renderizarListaConciliacionAdmin();
+
+    document.querySelectorAll(`.sello-pago-kuxaan[data-folio="${folio}"]`).forEach(caja => {
+        caja.innerHTML = renderizarContenidoTarjetaCliente(actual, false);
+    });
+
+    if (typeof mostrarToast === 'function') {
+        mostrarToast(`Pago de ${folio} validado por Administración`);
+    }
 }
 
 function enriquecerComprobanteConPago() {
-    if (document.getElementById('tbody-inventario-admin')) return; // Solo aplica en vista tienda
+    if (document.getElementById('tbody-inventario-admin')) return;
 
     const posiblesCajas = document.querySelectorAll('div, section, article');
     posiblesCajas.forEach(contenedor => {
@@ -301,7 +388,6 @@ function enriquecerComprobanteConPago() {
 
         if (!tieneContextoRecibo) return;
 
-        // Evitar duplicar si un hijo más específico ya tiene el sello
         const hijosConFolio = Array.from(contenedor.querySelectorAll('div, section')).some(
             hijo => hijo !== contenedor && /PED-\d+/.test(hijo.textContent || '') && hijo.textContent.length < 700
         );
@@ -314,13 +400,12 @@ function enriquecerComprobanteConPago() {
         sello.className = 'sello-pago-kuxaan';
         sello.setAttribute('data-folio', folio);
         sello.style.marginTop = '10px';
-        sello.innerHTML = renderizarContenidoTarjetaPago(infoPago);
+        sello.innerHTML = renderizarContenidoTarjetaCliente(infoPago, false);
 
         contenedor.appendChild(sello);
     });
 }
 
-/* ================= 2. PANEL DE CONCILIACIÓN EN ADMIN (admin.html) ================= */
 function sincronizarFoliosDesdePedidosGuardados() {
     try {
         for (let i = 0; i < localStorage.length; i++) {
@@ -344,42 +429,78 @@ function renderizarListaConciliacionAdmin() {
     const registros = obtenerRegistroPagos();
     const lista = Object.values(registros);
 
-    const validados = lista.filter(p => p.validado).length;
+    const validados = lista.filter(p => p.estado === 'validado').length;
     if (contadorEl) {
-        contadorEl.textContent = `${validados} de ${lista.length} conciliados`;
+        contadorEl.textContent = `${validados} de ${lista.length} validados`;
     }
 
     contenedorLista.innerHTML = lista
         .map(item => {
-            const esValido = item.validado;
+            if (item.estado === 'validado') {
+                return `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px;">
+            <div style="min-width:200px; flex:1;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong style="font-size:0.92rem; color:#153120;">${item.folio}</strong>
+                <span style="font-size:0.82rem; color:#374151;">· ${item.cliente}</span>
+                <span style="font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:999px; background:#ffffff; border:1px solid #d1d5db; color:#1f2937;">
+                  ${item.metodo}
+                </span>
+              </div>
+              <div style="font-size:0.76rem; color:#4b5563; margin-top:4px;">
+                Referencia verificada: <span style="font-family:monospace; font-weight:700; color:#153120; word-break:break-all;">${item.claveRastreo}</span>
+                ${item.horaValidacion ? ` · Validado ${item.horaValidacion}` : ''}
+              </div>
+            </div>
+            <span style="display:inline-block; padding:6px 12px; border-radius:999px; background:#dcfce7; color:#166534; font-size:0.78rem; font-weight:700; border:1px solid #86efac;">
+              ✅ Validado · 0% comisión
+            </span>
+          </div>
+        `;
+            }
+
+            if (item.estado === 'en_revision') {
+                return `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px; background:#eff6ff; border:1px solid #93c5fd; border-radius:12px;">
+            <div style="min-width:200px; flex:1;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong style="font-size:0.92rem; color:#153120;">${item.folio}</strong>
+                <span style="font-size:0.82rem; color:#374151;">· ${item.cliente}</span>
+                <span style="font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:999px; background:#dbeafe; color:#1e40af;">
+                  Referencia capturada por cliente
+                </span>
+              </div>
+              <div style="font-size:0.76rem; color:#1f2937; margin-top:4px;">
+                Rastreo / Folio enviado: <span style="font-family:monospace; font-weight:700; color:#153120; word-break:break-all;">${item.claveRastreo}</span>
+                ${item.horaCaptura ? ` · Enviado ${item.horaCaptura}` : ''}
+              </div>
+            </div>
+            <button type="button" onclick="validarPagoDesdeAdmin('${item.folio}', this)"
+                    style="padding:8px 14px; border-radius:999px; border:none; background:#153120; color:#ffffff; font-size:0.78rem; font-weight:700; cursor:pointer;">
+              ✓ Validar pago
+            </button>
+          </div>
+        `;
+            }
+
             return `
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px; background:${esValido ? '#f0fdf4' : '#fffbeb'}; border:1px solid ${esValido ? '#bbf7d0' : '#fde68a'}; border-radius:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px; background:#fffbeb; border:1px solid #fde68a; border-radius:12px;">
           <div style="min-width:200px; flex:1;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <strong style="font-size:0.92rem; color:#153120;">${item.folio}</strong>
               <span style="font-size:0.82rem; color:#374151;">· ${item.cliente}</span>
-              <span style="font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:999px; background:#ffffff; border:1px solid #d1d5db; color:#1f2937;">
-                ${item.metodo}
+              <span style="font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:999px; background:#fef3c7; color:#92400e;">
+                Sin referencia aún
               </span>
             </div>
-            <div style="font-size:0.76rem; color:#4b5563; margin-top:4px;">
-              Rastreo CEP / Ref: <span style="font-family:monospace; font-weight:700; color:#153120;">${item.claveRastreo}</span>
-              ${esValido && item.horaValidacion ? ` · Verificado ${item.horaValidacion}` : ''}
+            <div style="font-size:0.75rem; color:#4b5563; margin-top:4px;">
+              En espera de que el cliente capture su clave de rastreo SPEI o ticket de depósito.
             </div>
           </div>
-
-          <div>
-            ${
-                esValido
-                    ? `<span style="display:inline-block; padding:6px 12px; border-radius:999px; background:#dcfce7; color:#166534; font-size:0.78rem; font-weight:700; border:1px solid #86efac;">
-                    ✅ Conciliado · 0% comisión
-                   </span>`
-                    : `<button type="button" onclick="simularValidacionPagoKuxaan('${item.folio}', this)"
-                           style="padding:7px 14px; border-radius:999px; border:none; background:#153120; color:#ffffff; font-size:0.78rem; font-weight:700; cursor:pointer;">
-                    ✓ Conciliar pago en 1 clic
-                   </button>`
-            }
-          </div>
+          <button type="button" onclick="validarPagoDesdeAdmin('${item.folio}', this)"
+                  style="padding:7px 13px; border-radius:999px; border:1px solid #92400e; background:#ffffff; color:#92400e; font-size:0.76rem; font-weight:700; cursor:pointer;">
+            Registrar manual
+          </button>
         </div>
       `;
         })
@@ -408,12 +529,12 @@ function inyectarPanelConciliacionAdmin() {
           Conciliación de Pagos SPEI y Corresponsal
         </h2>
         <p style="margin:0; font-size:0.84rem; color:#4b5563;">
-          Verifica la clave de rastreo CEP Banxico / STP o aprueba depósitos en ventanilla antes de emitir el Manifiesto de Ruta.
+          Valida las referencias de pago capturadas por los clientes antes de emitir el Manifiesto de Ruta del viernes.
         </p>
       </div>
       <span id="contador-conciliacion-spei"
             style="background:#f0fdf4; color:#153120; border:1px solid #bbf7d0; padding:6px 12px; border-radius:999px; font-size:0.78rem; font-weight:700;">
-        1 de 3 conciliados
+        1 de 3 validados
       </span>
     </div>
 
@@ -445,5 +566,11 @@ document.addEventListener('DOMContentLoaded', () => {
 window.addEventListener('storage', event => {
     if (event.key === CLAVE_PAGOS_KUXAAN) {
         renderizarListaConciliacionAdmin();
+        const registros = obtenerRegistroPagos();
+        Object.values(registros).forEach(info => {
+            document.querySelectorAll(`.sello-pago-kuxaan[data-folio="${info.folio}"]`).forEach(caja => {
+                caja.innerHTML = renderizarContenidoTarjetaCliente(info, false);
+            });
+        });
     }
 });
