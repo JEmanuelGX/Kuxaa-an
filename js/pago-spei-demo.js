@@ -549,17 +549,19 @@ document.addEventListener('DOMContentLoaded', () => {
     inyectarBloquePagoEnCanasta();
     inyectarPanelConciliacionAdmin();
 
+    let timeoutObservador = null;
     const observador = new MutationObserver(() => {
-        inyectarBloquePagoEnCanasta();
-        enriquecerComprobanteConPago();
-        inyectarPanelConciliacionAdmin();
+        clearTimeout(timeoutObservador);
+        timeoutObservador = setTimeout(() => {
+            inyectarBloquePagoEnCanasta();
+            enriquecerComprobanteConPago();
+            inyectarPanelConciliacionAdmin();
+        }, 120);
     });
 
     observador.observe(document.body, {
         childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['style', 'class']
+        subtree: true
     });
 });
 
