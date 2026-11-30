@@ -2660,3 +2660,75 @@ body.trazabilidad-solo-lectura .tarjeta-etiqueta-wrap {
 .card {
   transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.2s ease !important;
 }
+/* ================= LOGO CUADRADO FIJO EN MÓVIL ================= */
+.brand,
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.brand-logo,
+.logo-box,
+.brand img {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 44px;
+  max-height: 44px;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  border-radius: 12px;
+  object-fit: contain;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-info,
+.brand-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (max-width: 480px) {
+  .brand,
+  .navbar-brand {
+    gap: 8px;
+  }
+
+  .brand-logo,
+  .logo-box,
+  .brand img {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    max-width: 40px;
+    max-height: 40px;
+  }
+
+  .brand-subtitle,
+  .brand small,
+  .brand p {
+    font-size: 0.72rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+/* ================= FUENTE MONTSERRAT GLOBAL ================= */
+*, *::before, *::after,
+html, body,
+h1, h2, h3, h4, h5, h6,
+p, span, a, li, label, strong, small,
+button, input, select, textarea,
+.brand-title, .hero-title, .section-title, .modal-title {
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
