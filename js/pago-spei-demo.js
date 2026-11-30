@@ -1,5 +1,36 @@
 const CLAVE_PAGOS_KUXAAN = 'kuxaan_pagos_spei_v5';
 
+/* ================= CATÁLOGO DE ICONOS SVG (SIN EMOJIS · OFFLINE-FIRST) ================= */
+const ICONOS_SVG_KUXAAN = {
+    validado:
+        '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+    procesado:
+        '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    pendiente:
+        '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+    check:
+        '<polyline points="20 6 9 17 4 12"/>',
+    copiar:
+        '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    ubicacion:
+        '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+    ruta:
+        '<rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+    cosecha:
+        '<path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
+    qr:
+        '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M17 17h4v4h-4z"/><path d="M14 20h3"/>',
+    alerta:
+        '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
+};
+
+function iconoKuxaan(nombre, size = 15) {
+    const trazos = ICONOS_SVG_KUXAAN[nombre] || ICONOS_SVG_KUXAAN.check;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; display:inline-block; vertical-align:middle;">${trazos}</svg>`;
+}
+
+window.iconoKuxaan = iconoKuxaan;
+
 const DATOS_CUENTA_COLECTIVO = {
     titular: 'Colectivo Utsil Koonol · Fondo Productores',
     clabe: '646180110400269185',
@@ -91,12 +122,12 @@ function copiarClabeKuxaan(boton) {
         navigator.clipboard.writeText(DATOS_CUENTA_COLECTIVO.clabe).catch(() => {});
     }
     if (boton) {
-        const original = boton.textContent;
-        boton.textContent = '✓ Copiada';
+        const htmlOriginal = boton.innerHTML;
+        boton.innerHTML = `${iconoKuxaan('check', 13)} <span>Copiada</span>`;
         boton.style.background = '#153120';
         boton.style.color = '#ffffff';
         setTimeout(() => {
-            boton.textContent = original;
+            boton.innerHTML = htmlOriginal;
             boton.style.background = '#ffffff';
             boton.style.color = '#153120';
         }, 1600);
@@ -128,8 +159,8 @@ function seleccionarMetodoPagoKuxaan(tipo) {
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
           <span style="font-size:0.74rem; color:#4b5563;">CLABE Interbancaria (STP):</span>
           <button type="button" onclick="copiarClabeKuxaan(this)"
-                  style="border:1px solid #2d6a4f; background:#ffffff; color:#153120; border-radius:6px; padding:2px 8px; font-size:0.72rem; font-weight:700; cursor:pointer;">
-            Copiar CLABE
+                  style="display:inline-flex; align-items:center; gap:4px; border:1px solid #2d6a4f; background:#ffffff; color:#153120; border-radius:6px; padding:2px 8px; font-size:0.72rem; font-weight:700; cursor:pointer;">
+            ${iconoKuxaan('copiar', 12)} <span>Copiar CLABE</span>
           </button>
         </div>
         <div style="font-family:monospace; font-size:0.86rem; font-weight:700; color:#153120; word-break:break-all;">
@@ -227,7 +258,9 @@ function renderizarContenidoTarjetaCliente(infoPago, forzarEdicion = false) {
         return `
       <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:10px 12px; text-align:left;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:4px;">
-          <span style="font-size:0.78rem; font-weight:700; color:#166534;">✅ Validado por Administración</span>
+          <span style="display:inline-flex; align-items:center; gap:5px; font-size:0.78rem; font-weight:700; color:#166534;">
+            ${iconoKuxaan('validado', 15)} <span>Validado por Administración</span>
+          </span>
           <span style="font-size:0.7rem; color:#15803d; font-weight:600;">${infoPago.horaValidacion || 'Confirmado'}</span>
         </div>
         <div style="font-size:0.74rem; color:#1f2937; line-height:1.45;">
@@ -245,7 +278,9 @@ function renderizarContenidoTarjetaCliente(infoPago, forzarEdicion = false) {
         return `
       <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:10px 12px; text-align:left;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:4px;">
-          <span style="font-size:0.78rem; font-weight:700; color:#1e40af;">🔵 Estado: Procesado · Pendiente de validación</span>
+          <span style="display:inline-flex; align-items:center; gap:5px; font-size:0.78rem; font-weight:700; color:#1e40af;">
+            ${iconoKuxaan('procesado', 15)} <span>Estado: Procesado · Pendiente de validación</span>
+          </span>
           <span style="font-size:0.68rem; background:#dbeafe; color:#1e40af; padding:2px 6px; border-radius:6px; font-weight:700;">
             ${infoPago.horaCaptura || 'Registrado'}
           </span>
@@ -267,7 +302,9 @@ function renderizarContenidoTarjetaCliente(infoPago, forzarEdicion = false) {
     return `
     <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:10px 12px; text-align:left;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:6px;">
-        <span style="font-size:0.78rem; font-weight:700; color:#92400e;">⏳ Registra tu referencia de pago</span>
+        <span style="display:inline-flex; align-items:center; gap:5px; font-size:0.78rem; font-weight:700; color:#92400e;">
+          ${iconoKuxaan('pendiente', 15)} <span>Registra tu referencia de pago</span>
+        </span>
         <span style="font-size:0.68rem; background:#fef3c7; color:#92400e; padding:2px 6px; border-radius:6px; font-weight:700;">Corte Jue 6 PM</span>
       </div>
 
@@ -452,8 +489,8 @@ function renderizarListaConciliacionAdmin() {
                 ${item.horaValidacion ? ` · Validado ${item.horaValidacion}` : ''}
               </div>
             </div>
-            <span style="display:inline-block; padding:6px 12px; border-radius:999px; background:#dcfce7; color:#166534; font-size:0.78rem; font-weight:700; border:1px solid #86efac;">
-              ✅ Validado · 0% comisión
+            <span style="display:inline-flex; align-items:center; gap:5px; padding:6px 12px; border-radius:999px; background:#dcfce7; color:#166534; font-size:0.78rem; font-weight:700; border:1px solid #86efac;">
+              ${iconoKuxaan('validado', 14)} <span>Validado · 0% comisión</span>
             </span>
           </div>
         `;
@@ -466,8 +503,8 @@ function renderizarListaConciliacionAdmin() {
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <strong style="font-size:0.92rem; color:#153120;">${item.folio}</strong>
                 <span style="font-size:0.82rem; color:#374151;">· ${item.cliente}</span>
-                <span style="font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:999px; background:#dbeafe; color:#1e40af;">
-                  Procesado · Por validar
+                <span style="display:inline-flex; align-items:center; gap:4px; font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:999px; background:#dbeafe; color:#1e40af;">
+                  ${iconoKuxaan('procesado', 12)} <span>Procesado · Por validar</span>
                 </span>
               </div>
               <div style="font-size:0.76rem; color:#1f2937; margin-top:4px;">
@@ -476,8 +513,8 @@ function renderizarListaConciliacionAdmin() {
               </div>
             </div>
             <button type="button" onclick="validarPagoDesdeAdmin('${item.folio}', this)"
-                    style="padding:8px 14px; border-radius:999px; border:none; background:#153120; color:#ffffff; font-size:0.78rem; font-weight:700; cursor:pointer;">
-              ✓ Validar pago
+                    style="display:inline-flex; align-items:center; gap:5px; padding:8px 14px; border-radius:999px; border:none; background:#153120; color:#ffffff; font-size:0.78rem; font-weight:700; cursor:pointer;">
+              ${iconoKuxaan('check', 14)} <span>Validar pago</span>
             </button>
           </div>
         `;
@@ -489,8 +526,8 @@ function renderizarListaConciliacionAdmin() {
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <strong style="font-size:0.92rem; color:#153120;">${item.folio}</strong>
               <span style="font-size:0.82rem; color:#374151;">· ${item.cliente}</span>
-              <span style="font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:999px; background:#fef3c7; color:#92400e;">
-                Sin referencia aún
+              <span style="display:inline-flex; align-items:center; gap:4px; font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:999px; background:#fef3c7; color:#92400e;">
+                ${iconoKuxaan('pendiente', 12)} <span>Sin referencia aún</span>
               </span>
             </div>
             <div style="font-size:0.75rem; color:#4b5563; margin-top:4px;">
@@ -529,7 +566,7 @@ function inyectarPanelConciliacionAdmin() {
           Conciliación de Pagos SPEI y Corresponsal
         </h2>
         <p style="margin:0; font-size:0.84rem; color:#4b5563;">
-          Revisa los pedidos en estado <strong>Procesado</strong> y valida sus referencias de pago antes de generar el Manifiesto de Ruta.
+          Revisa los pedidos en estado <strong>Procesado</strong> y valida sus referencias de pago antes de generar el Manifiesto de Carga.
         </p>
       </div>
       <span id="contador-conciliacion-spei"
