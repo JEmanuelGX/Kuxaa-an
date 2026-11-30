@@ -171,7 +171,7 @@ function renderizarRuta() {
       <div class="ruta-encabezado">
         <span class="ruta-etiqueta">Campaña de Ruta Activa</span>
         <span class="estado-pill ${confirmada ? 'confirmada' : ''}">
-          ${confirmada ? '✓ Salida confirmada' : `${porcentaje}% del mínimo`}
+          ${confirmada ? `${iconoKuxaan('check', 14)} Salida confirmada` : `${porcentaje}% del mínimo`}
         </span>
       </div>
       <div class="ruta-titulo">${ruta.nombre}</div>
@@ -202,8 +202,8 @@ function renderizarRuta() {
 
   const avisoCanasta = document.getElementById('aviso-canasta-ruta');
   if (avisoCanasta) {
-    avisoCanasta.textContent = confirmada
-        ? '✓ Ruta del viernes confirmada · Tu pedido sale garantizado.'
+    avisoCanasta.innerHTML = confirmada
+        ? `${iconoKuxaan('check', 14)} Ruta del viernes confirmada · Tu pedido sale garantizado.`
         : `Faltan $${faltante.toFixed(2)} MXN para confirmar la salida de este viernes.`;
   }
 }
@@ -305,7 +305,7 @@ function renderizarCatalogo() {
             </div>
 
             <div class="nota-pago-directo">
-              ✓ $${pagoProductor} MXN van directo al productor
+            ${iconoKuxaan('check', 14)} $${pagoProductor} MXN van directo al productor
             </div>
 
             <div class="acciones-producto">
@@ -439,7 +439,7 @@ function agregarAlCarrito(loteId, boton) {
 
   if (boton) {
     const textoOriginal = boton.textContent;
-    boton.textContent = '✓ Agregado';
+    boton.innerHTML = `${iconoKuxaan('check', 14)} Agregado`;
     boton.classList.add('confirmado');
     setTimeout(() => {
       boton.textContent = textoOriginal;
@@ -782,7 +782,7 @@ function renderizarMisPedidos() {
                     <div>
                       <strong>${p.folio}</strong>
                       <span class="estado-mi-pedido ${p.entregado ? 'entregado' : ''}">
-                        ${p.entregado ? '✓ Entregado' : 'En proceso'}
+                       ${p.entregado ? `${iconoKuxaan('check', 14)} Entregado` : 'En proceso'}
                       </span>
                     </div>
                     <div style="color: var(--texto-suave); margin-top: 2px;">
@@ -913,7 +913,7 @@ function abrirRastreoPedido(folio) {
         let icono = '';
         if (entregado || num < pasoActual) {
           clase = 'completado';
-          icono = '✓';
+          icono = iconoKuxaan('check', 15);
         } else if (num === pasoActual) {
           clase = 'actual';
           icono = '•';
@@ -948,7 +948,7 @@ function abrirRastreoPedido(folio) {
         </div>
 
         <div class="rastreo-resumen-top">
-          <span class="rastreo-estado-pill">${entregado ? '✓ Completado' : 'En curso · Ruta viernes'}</span>
+          <span class="rastreo-estado-pill">${entregado ? `${iconoKuxaan('check', 14)} Completado` : 'En curso · Ruta viernes'}</span>
           <h4>${tituloEstado}</h4>
           <p>${descEstado}</p>
           <div class="rastreo-barra-pista">
